@@ -19,7 +19,7 @@ def build_parser():
     parser = argparse.ArgumentParser(
         prog="qp",
         description=(
-            "Local stealth protocol engine for repositories. The qp layer lives "
+            "Local work protocol engine for repositories. The qp layer lives "
             "in ignored local files; nothing enters git."
         ),
         epilog=(

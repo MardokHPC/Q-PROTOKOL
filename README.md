@@ -78,7 +78,7 @@ python tests/qp_selftest.py    # exit 0 = every check passes; exit 1 = failure; 
 
 `qp check` and `qp verify` exit `0` when consistent, `1` on a violation, and `2` on a configuration error or a missing layer. `qp status` exits `0` when the layer is present and `2` when absent. The checks validate declarations, ignore/hook integrity and the declared state; they never run your tests or benchmarks.
 
-## Three doors: pick one family
+## The doors
 
 | Type of repository | Family: core + contract author | Q contract file | Start here |
 |---|---|---|---|
@@ -86,7 +86,7 @@ python tests/qp_selftest.py    # exit 0 = every check passes; exit 1 = failure; 
 | GPU / HPC software | QHPC: QMan + MrContract | `QHPChandoff.md` | [QHPC/README.md](QHPC/README.md) |
 | mathematical and theoretical research | QMath: Qdinger + OpenAimer | `QMATHhandoff.md` | [QMath/README.md](QMath/README.md) |
 
-Each family README is its front door: install `qp`, run `qp init <family>` in the clone, then type `/qdev`, `/qhpc` or `/qmath` with 2-3 sentences in your agent (the installer writes the user-scope commands), or paste the prompt printed by `qp prompt <family>`. Pick one family per repository; one memory core per layer.
+Each family README is its front door: install `qp`, run `qp init <family>` in the clone, then type `/qdev`, `/qhpc` or `/qmath` with 2-3 sentences in your agent (the installer writes the user-scope commands), or paste the prompt printed by `qp prompt <family>`. Pick one family per repository; one memory core per layer. More families to come.
 
 ## Extensions after the core
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "qprotokol"
 version = "0.1.0"
-description = "Local stealth protocol engine (qp) for repositories maintained with AI agents"
+description = "Local work protocol engine (qp) for repositories maintained with AI agents"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { file = "LICENSE" }
