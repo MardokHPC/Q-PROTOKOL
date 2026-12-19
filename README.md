@@ -76,6 +76,8 @@ QDev, QHPC and QMath are three separate families, each with its own memory core,
 python tests/qp_selftest.py    # exit 0 = every check passes; exit 1 = failure; about 2 minutes on Windows
 ```
 
+CI runs the same command on Linux, Windows and macOS, plus the declared minimum Python 3.8 on Ubuntu: `.github/workflows/selftest.yml`.
+
 `qp check` and `qp verify` exit `0` when consistent, `1` on a violation, and `2` on a configuration error or a missing layer. `qp status` exits `0` when the layer is present and `2` when absent. The checks validate declarations, ignore/hook integrity and the declared state; they never run your tests or benchmarks.
 
 ## The doors
