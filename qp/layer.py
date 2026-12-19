@@ -904,7 +904,7 @@ def _check_legacy(repo):
     )
     if both or partial:
         raise LayerError(
-            "refusing legacy repo-mode project (tracked PROJECT.json/tools/check_memory.py or core.hooksPath=tools/hooks); no automatic migration in the stealth phase",
+            "refusing legacy repo-mode project (tracked PROJECT.json/tools/check_memory.py or core.hooksPath=tools/hooks); no automatic migration",
             2,
         )
 
