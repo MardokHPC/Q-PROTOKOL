@@ -71,7 +71,7 @@ The other 15 wrappers only run the delegate hook and return its status (or succe
 
 ## Auto-discovery and removal
 
-`install_qp.py` writes the Q-PROTOKOL auto-discovery rule into the user configs of OpenCode (`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`) and Cursor (`~/.cursor/rules/q-protocol-auto-discovery.mdc`) as an additive, idempotent marked block:
+`install_qp.py` writes the Q-PROTOKOL auto-discovery rule into the user configs of OpenCode (`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`), Cursor (`~/.cursor/rules/q-protocol-auto-discovery.mdc`), Google Antigravity (`~/.gemini/config/rules/q-protocol.md`) and Grok Build (`~/.grok/rules/q-protocol.md`) as an additive, idempotent marked block:
 
 ```text
 <!-- qp:auto-discovery:begin -->
@@ -79,11 +79,11 @@ The other 15 wrappers only run the delegate hook and return its status (or succe
 <!-- qp:auto-discovery:end -->
 ```
 
-The rule tells the agent to read `QAGENTS.md` at the repository root before touching any file and to follow its session protocol, routing and verification rules alongside the repository's own `AGENTS.md`. The Cursor file carries a small YAML frontmatter header; a foreign file without the qp marker at that path is skipped instead of overwritten.
+The rule tells the agent to read `QAGENTS.md` at the repository root before touching any file and to follow its session protocol, routing and verification rules alongside the repository's own `AGENTS.md`. The Cursor and Antigravity dedicated rule files carry a YAML frontmatter header (`alwaysApply: true`; Antigravity `trigger: always_on` and a description); the Grok Build rule is plain Markdown. A foreign file without the qp marker at a dedicated rule path is skipped instead of overwritten.
 
 `install_qp.py --no-agent-rules` skips writing the rule, and `install_qp.py --rules-only` writes only the rule without building or installing `qp` or the family commands. To remove the rule, delete the marked block from the config files. Without the rule, the entry ritual in a repository is: run `qp verify`, then open `QAGENTS.md`.
 
-The same installer also generates the family contract commands `/qdev`, `/qhpc` and `/qmath` from `qp/data/<family>/prompt.txt` for OpenCode (`~/.config/opencode/commands/<family>.md`), Claude Code (`~/.claude/commands/<family>.md`) and Cursor (`~/.cursor/skills/<family>/SKILL.md`), with the checkout path and the current session working directory resolved at install time. They are user-scope files with YAML frontmatter and the qp marker, rewritten when changed and skipped when foreign (no marker); `--no-agent-commands` skips them, and `qp prompt <family>` stays the pasteable fallback.
+The same installer also generates the family contract commands `/qdev`, `/qhpc` and `/qmath` from `qp/data/<family>/prompt.txt` for OpenCode (`~/.config/opencode/commands/<family>.md`), Claude Code (`~/.claude/commands/<family>.md`), Cursor (`~/.cursor/skills/<family>/SKILL.md`), Google Antigravity (`~/.gemini/config/skills/<family>/SKILL.md`) and Grok Build (`~/.grok/skills/<family>/SKILL.md`), with the checkout path and the current session working directory resolved at install time. OpenCode, Claude Code and Grok Build take the idea from `$ARGUMENTS`; Cursor and Antigravity take the user message after the command and guard against an empty idea. They are user-scope files with YAML frontmatter and the qp marker, rewritten when changed and skipped when foreign (no marker); `--no-agent-commands` skips them, and `qp prompt <family>` stays the pasteable fallback.
 
 ## Limits
 

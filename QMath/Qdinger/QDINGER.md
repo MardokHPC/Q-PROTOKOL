@@ -120,9 +120,9 @@ qp init qmath [--name <project>] [--dry-run]
   last layer leaves, the previous local `core.hooksPath` value is restored (or unset). `qp prompt
   qmath` prints the contract prompt for the family.
 - **Entry ritual.** `QAGENTS.md` is local; agents read it automatically when the global Q-PROTOKOL
-  auto-discovery rule is installed (`install_qp.py` wires OpenCode, Claude Code and Cursor). Without
-  that rule, run `qp verify` and open `QAGENTS.md` at the start of a session; prompts and the family
-  landing say so.
+  auto-discovery rule is installed (`install_qp.py` wires OpenCode, Claude Code, Cursor, Google
+  Antigravity and Grok Build). Without that rule, run `qp verify` and open `QAGENTS.md` at the
+  start of a session; prompts and the family landing say so.
 
 ## The three ways to use it
 

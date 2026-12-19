@@ -2,12 +2,12 @@
 """Install qp once per user: build the stdlib zipapp and user-bin launchers.
 
 Also writes the Q-PROTOKOL auto-discovery rule and the family contract slash
-commands (/qdev, /qhpc, /qmath) to the user configs of OpenCode, Claude Code
-and Cursor (marked, additive and idempotent; skip the rule with
---no-agent-rules, the commands with --no-agent-commands). Usage: python
-install_qp.py [--bin-dir DIR] [--data-dir DIR] [--home DIR] [--no-agent-rules]
-[--no-agent-commands] [--rules-only]. No network, no package manager, no
-third-party dependency.
+commands (/qdev, /qhpc, /qmath) to the user configs of OpenCode, Claude Code,
+Cursor, Google Antigravity and Grok Build (marked, additive and idempotent;
+skip the rule with --no-agent-rules, the commands with --no-agent-commands).
+Usage: python install_qp.py [--bin-dir DIR] [--data-dir DIR] [--home DIR]
+[--no-agent-rules] [--no-agent-commands] [--rules-only]. No network, no
+package manager, no third-party dependency.
 """
 
 from __future__ import annotations
@@ -46,6 +46,12 @@ CURSOR_RULE_HEADER = (
     "alwaysApply: true\n"
     "---\n\n"
 )
+ANTIGRAVITY_RULE_HEADER = (
+    "---\n"
+    "trigger: always_on\n"
+    "description: Q-PROTOKOL local layer auto-discovery\n"
+    "---\n\n"
+)
 
 
 class InstallError(Exception):
@@ -56,7 +62,7 @@ def _rule_block():
     return "%s\n%s%s\n" % (AUTO_RULE_BEGIN, AUTO_RULE_BODY, AUTO_RULE_END)
 
 
-def _rule_content(path, header=""):
+def _rule_content(path, header="", dedicated=False):
     """Return new text for the marked block, or None when a foreign file is in the way."""
     block = _rule_block()
     if path.is_file():
@@ -66,7 +72,7 @@ def _rule_content(path, header=""):
             raise InstallError("cannot read %s: %s" % (path, exc))
         begin = text.find(AUTO_RULE_BEGIN)
         if begin == -1:
-            if header:
+            if dedicated:
                 return None
             if text and not text.endswith("\n"):
                 text += "\n"
@@ -76,6 +82,8 @@ def _rule_content(path, header=""):
         end = text.find(AUTO_RULE_END, begin)
         if end == -1:
             raise InstallError("unterminated qp auto-discovery block in %s" % path)
+        if dedicated:
+            return (header + block) if header else block
         after = end + len(AUTO_RULE_END)
         if after < len(text) and text[after] == "\n":
             after += 1
@@ -83,9 +91,9 @@ def _rule_content(path, header=""):
     return (header + block) if header else block
 
 
-def _write_rule(path, header=""):
+def _write_rule(path, header="", dedicated=False):
     path = Path(path)
-    text = _rule_content(path, header)
+    text = _rule_content(path, header, dedicated)
     if text is None:
         return "skipped (foreign file, missing qp marker)"
     data = text.encode("utf-8")
@@ -106,12 +114,24 @@ def _write_rule(path, header=""):
 def install_agent_rules(home=None, out=sys.stdout):
     home = Path(home) if home is not None else Path.home()
     targets = [
-        ("OpenCode", home / ".config" / "opencode" / "AGENTS.md", ""),
-        ("Claude Code", home / ".claude" / "CLAUDE.md", ""),
-        ("Cursor", home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc", CURSOR_RULE_HEADER),
+        ("OpenCode", home / ".config" / "opencode" / "AGENTS.md", "", False),
+        ("Claude Code", home / ".claude" / "CLAUDE.md", "", False),
+        (
+            "Cursor",
+            home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc",
+            CURSOR_RULE_HEADER,
+            True,
+        ),
+        (
+            "Google Antigravity",
+            home / ".gemini" / "config" / "rules" / "q-protocol.md",
+            ANTIGRAVITY_RULE_HEADER,
+            True,
+        ),
+        ("Grok Build", home / ".grok" / "rules" / "q-protocol.md", "", True),
     ]
-    for name, path, header in targets:
-        status = _write_rule(path, header)
+    for name, path, header, dedicated in targets:
+        status = _write_rule(path, header, dedicated)
         print("auto-discovery %s: %s (%s)" % (status, path, name), file=out)
     return 0
 
@@ -127,7 +147,7 @@ def _command_body(family, description, tool, checkout):
             raise InstallError("%s is missing %s" % (source, token))
     if not IDEA_PLACEHOLDER.search(text):
         raise InstallError("%s is missing the idea placeholder" % source)
-    if tool == "cursor":
+    if tool in ("cursor", "antigravity"):
         idea = "the idea text I wrote in my message after /%s" % family
         guard = (
             "The idea is the text I wrote in this message after `/%s`. "
@@ -144,10 +164,10 @@ def _command_body(family, description, tool, checkout):
     text = text.replace(FOLDER_TOKEN, WORKING_DIR_PHRASE)
     text = IDEA_PLACEHOLDER.sub(lambda _match: idea, text)
     frontmatter = ["---"]
-    if tool == "cursor":
+    if tool in ("cursor", "antigravity", "grok"):
         frontmatter.append("name: %s" % family)
     frontmatter.append("description: %s" % description)
-    if tool != "opencode":
+    if tool not in ("opencode", "antigravity"):
         frontmatter.append("disable-model-invocation: true")
     frontmatter.append("---")
     return (
@@ -187,6 +207,12 @@ def install_agent_commands(home=None, out=sys.stdout):
             ("opencode", "OpenCode", home / ".config" / "opencode" / "commands" / ("%s.md" % family)),
             ("claude", "Claude Code", home / ".claude" / "commands" / ("%s.md" % family)),
             ("cursor", "Cursor", home / ".cursor" / "skills" / family / "SKILL.md"),
+            (
+                "antigravity",
+                "Google Antigravity",
+                home / ".gemini" / "config" / "skills" / family / "SKILL.md",
+            ),
+            ("grok", "Grok Build", home / ".grok" / "skills" / family / "SKILL.md"),
         )
         for tool, name, path in targets:
             data = _command_body(family, description, tool, checkout).encode("utf-8")

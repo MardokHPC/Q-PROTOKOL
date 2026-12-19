@@ -4,8 +4,9 @@
 > Operating contract of the repository. Read at the start of every session. It does not say *what*
 > we build (it has its own document): it says **where the truth lives**, **how we work** and
 > **what must not be touched**. QAGENTS.md is local; agents read it automatically when the global
-> Q-PROTOKOL auto-discovery rule is installed (install_qp.py wires OpenCode, Claude Code and
-> Cursor); otherwise the entry ritual is `qp verify` then opening this file.
+> Q-PROTOKOL auto-discovery rule is installed (install_qp.py wires OpenCode, Claude Code, Cursor,
+> Google Antigravity and Grok Build); otherwise the entry ritual is `qp verify` then opening this
+> file.
 
 <to fill in: what the project does and for whom, in three lines.>
 

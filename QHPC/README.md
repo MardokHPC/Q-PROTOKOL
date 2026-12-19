@@ -19,7 +19,7 @@ In a terminal, `qp init` with no family shows the menu for the three families an
 
 `qp init` writes only the local, ignored Q layer and its hook; it touches no tracked file and makes no commit. Existing hooks and an existing `core.hooksPath` are chained, not disabled: the hooks directory in `<git-common-dir>/qprotocol/hooks` is set by absolute local `core.hooksPath`, proxies the standard hooks to what Git would run without qp, and runs `qp check --staged` after the delegate `pre-commit` succeeds.
 
-Then, in the project folder, type this command in your agent (OpenCode, Claude Code or Cursor; installed once by `install_qp.py`):
+Then, in the project folder, type this command in your agent (OpenCode, Claude Code, Cursor, Google Antigravity or Grok Build; installed once by `install_qp.py`):
 
 ```text
 /qhpc <2-3 sentences: the idea, or the state of an existing repository>
@@ -45,7 +45,7 @@ is ignored through the git exclude block: never force-add Q-prefixed protocol fi
 
 ## Entry ritual
 
-`QAGENTS.md` is local and is not auto-read by frameworks unless the global Q-PROTOKOL auto-discovery rule is installed: `install_qp.py` adds it to the OpenCode, Claude Code and Cursor user configs (`--no-agent-rules` skips it). Without that rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
+`QAGENTS.md` is local and is not auto-read by frameworks unless the global Q-PROTOKOL auto-discovery rule is installed: `install_qp.py` adds it to the OpenCode, Claude Code, Cursor, Google Antigravity and Grok Build user configs (`--no-agent-rules` skips it). Without that rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
 
 ## Existing repository
 

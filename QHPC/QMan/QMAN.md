@@ -108,7 +108,7 @@ qp init qhpc
   previous local `core.hooksPath` value is restored or unset.
 - **entry ritual and contract flow**: run `qp verify`, then open `QAGENTS.md` (agents read it
   automatically when the global Q-PROTOKOL auto-discovery rule is installed; `install_qp.py` wires
-  it for OpenCode, Claude Code and Cursor). `qp prompt qhpc`
+  it for OpenCode, Claude Code, Cursor, Google Antigravity and Grok Build). `qp prompt qhpc`
   prints the family prompt for the contract author: MrContract reads the spec and writes only
   `QHPChandoff.md`, then stops with a report of at most 10 lines. After the user's explicit go the
   main session runs `qp verify` (and `qp init qhpc` only if the layer is missing); M0 makes no
