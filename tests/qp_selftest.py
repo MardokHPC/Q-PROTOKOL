@@ -1743,7 +1743,10 @@ def test_install_and_launchers():
     )
     claude_memory = fake_home / ".claude" / "CLAUDE.md"
     cursor_rule = fake_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc"
+    antigravity_rule = fake_home / ".gemini" / "config" / "rules" / "q-protocol.md"
+    grok_rule = fake_home / ".grok" / "rules" / "q-protocol.md"
     oc_text = opencode_agents.read_text(encoding="utf-8")
+    antigravity_fields = parse_frontmatter(read_text(antigravity_rule))
     check(
         "install_qp writes Q-PROTOKOL auto-discovery rules",
         first.returncode == 0
@@ -1756,7 +1759,15 @@ def test_install_and_launchers():
         and "QAGENTS.md" in claude_memory.read_text(encoding="utf-8")
         and cursor_rule.is_file()
         and "alwaysApply: true" in cursor_rule.read_text(encoding="utf-8")
-        and "Q-PROTOKOL (auto-discovery)" in cursor_rule.read_text(encoding="utf-8"),
+        and "Q-PROTOKOL (auto-discovery)" in cursor_rule.read_text(encoding="utf-8")
+        and antigravity_rule.is_file()
+        and antigravity_fields is not None
+        and antigravity_fields.get("trigger") == "always_on"
+        and antigravity_fields.get("description") == "Q-PROTOKOL local layer auto-discovery"
+        and read_text(antigravity_rule).count("Q-PROTOKOL (auto-discovery)") == 1
+        and grok_rule.is_file()
+        and read_text(grok_rule).startswith("<!-- qp:auto-discovery:begin -->")
+        and read_text(grok_rule).count("Q-PROTOKOL (auto-discovery)") == 1,
         first.stdout + first.stderr,
     )
     check(
@@ -1882,6 +1893,8 @@ def test_install_and_launchers():
     oc_bytes = opencode_agents.read_bytes()
     claude_bytes = claude_memory.read_bytes()
     cursor_bytes = cursor_rule.read_bytes()
+    antigravity_bytes = antigravity_rule.read_bytes()
+    grok_bytes = grok_rule.read_bytes()
     second = subprocess.run(
         [
             PY,
@@ -1909,6 +1922,8 @@ def test_install_and_launchers():
         and opencode_agents.read_bytes() == oc_bytes
         and claude_memory.read_bytes() == claude_bytes
         and cursor_rule.read_bytes() == cursor_bytes
+        and antigravity_rule.read_bytes() == antigravity_bytes
+        and grok_rule.read_bytes() == grok_bytes
         and opencode_agents.read_text(encoding="utf-8").count("Q-PROTOKOL (auto-discovery)") == 1
         and "up to date" in second.stdout,
         second.stdout + second.stderr,
@@ -1935,9 +1950,13 @@ def test_install_and_launchers():
         and (rules_home / ".config" / "opencode" / "AGENTS.md").is_file()
         and (rules_home / ".claude" / "CLAUDE.md").is_file()
         and (rules_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc").is_file()
+        and (rules_home / ".gemini" / "config" / "rules" / "q-protocol.md").is_file()
+        and (rules_home / ".grok" / "rules" / "q-protocol.md").is_file()
         and not (rules_home / ".config" / "opencode" / "commands").exists()
         and not (rules_home / ".claude" / "commands").exists()
         and not (rules_home / ".cursor" / "skills").exists()
+        and not (rules_home / ".gemini" / "config" / "skills").exists()
+        and not (rules_home / ".grok" / "skills").exists()
         and not (BASE / "inst-rules-only").exists(),
         rules_only.stdout + rules_only.stderr,
     )
@@ -1990,6 +2009,81 @@ def test_install_and_launchers():
         and old_header_rule.read_bytes() == cursor_bytes
         and "up to date" in header_again.stdout,
         header_again.stdout + header_again.stderr,
+    )
+    foreign_rules_home = BASE / "dedicated-foreign-rules-home"
+    foreign_antigravity_rule = (
+        foreign_rules_home / ".gemini" / "config" / "rules" / "q-protocol.md"
+    )
+    foreign_grok_rule = foreign_rules_home / ".grok" / "rules" / "q-protocol.md"
+    foreign_rule_text = "# hand written rule\nkeep me\n"
+    write_file(foreign_antigravity_rule, foreign_rule_text)
+    write_file(foreign_grok_rule, foreign_rule_text)
+    foreign_rules = subprocess.run(
+        [
+            PY,
+            str(REPO / "install_qp.py"),
+            "--rules-only",
+            "--home",
+            str(foreign_rules_home),
+        ],
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    check(
+        "foreign dedicated rules without marker are skipped",
+        foreign_rules.returncode == 0
+        and read_text(foreign_antigravity_rule) == foreign_rule_text
+        and read_text(foreign_grok_rule) == foreign_rule_text
+        and foreign_rules.stdout.count("skipped (foreign file, missing qp marker)") >= 2
+        and (foreign_rules_home / ".config" / "opencode" / "AGENTS.md").is_file()
+        and (foreign_rules_home / ".claude" / "CLAUDE.md").is_file()
+        and (
+            foreign_rules_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc"
+        ).is_file(),
+        foreign_rules.stdout + foreign_rules.stderr,
+    )
+    rewrite_home = BASE / "dedicated-rewrite-rules-home"
+    rewrite_cmd = [
+        PY,
+        str(REPO / "install_qp.py"),
+        "--rules-only",
+        "--home",
+        str(rewrite_home),
+    ]
+    rewrite_first = subprocess.run(
+        rewrite_cmd,
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    rewrite_antigravity_rule = rewrite_home / ".gemini" / "config" / "rules" / "q-protocol.md"
+    rewrite_grok_rule = rewrite_home / ".grok" / "rules" / "q-protocol.md"
+    write_file(rewrite_antigravity_rule, read_text(rewrite_antigravity_rule) + "stale edit\n")
+    write_file(rewrite_grok_rule, read_text(rewrite_grok_rule) + "stale edit\n")
+    rewrite_second = subprocess.run(
+        rewrite_cmd,
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    check(
+        "marked Antigravity and Grok rules with stale content are rewritten",
+        rewrite_first.returncode == 0
+        and rewrite_second.returncode == 0
+        and rewrite_antigravity_rule.read_bytes() == antigravity_bytes
+        and rewrite_grok_rule.read_bytes() == grok_bytes
+        and "auto-discovery wrote:" in rewrite_second.stdout,
+        rewrite_first.stdout + rewrite_second.stdout + rewrite_second.stderr,
     )
 
     repo_zip = make_repo("project-zipapp")
@@ -2160,12 +2254,14 @@ def test_install_agent_commands():
             "opencode": home / ".config" / "opencode" / "commands" / (family + ".md"),
             "claude": home / ".claude" / "commands" / (family + ".md"),
             "cursor": home / ".cursor" / "skills" / family / "SKILL.md",
+            "antigravity": home / ".gemini" / "config" / "skills" / family / "SKILL.md",
+            "grok": home / ".grok" / "skills" / family / "SKILL.md",
         }
     all_files = [p for group in paths.values() for p in group.values()]
     check(
-        "install_qp writes nine agent command files",
+        "install_qp writes fifteen agent command files",
         first.returncode == 0
-        and len(all_files) == 9
+        and len(all_files) == 15
         and all(p.is_file() for p in all_files)
         and "agent command wrote:" in first.stdout,
         first.stdout + first.stderr,
@@ -2203,6 +2299,21 @@ def test_install_agent_commands():
                         frontmatter_problems.append("%s %s disable" % (family, tool))
                     if "name" in fields or "paths" in fields:
                         frontmatter_problems.append("%s %s fields" % (family, tool))
+                elif tool == "antigravity":
+                    if (
+                        fields.get("name") != family
+                        or "disable-model-invocation" in fields
+                        or "disable-slash-command" in fields
+                        or "paths" in fields
+                    ):
+                        frontmatter_problems.append("%s %s fields" % (family, tool))
+                elif tool == "grok":
+                    if (
+                        fields.get("name") != family
+                        or fields.get("disable-model-invocation") != "true"
+                        or "paths" in fields
+                    ):
+                        frontmatter_problems.append("%s %s fields" % (family, tool))
                 else:
                     if fields.get("name") != family or fields.get("disable-model-invocation") != "true":
                         frontmatter_problems.append("%s %s fields" % (family, tool))
@@ -2217,7 +2328,7 @@ def test_install_agent_commands():
                 guard_problems.append("%s %s" % (family, tool))
             if "!`" in text or "```!" in text:
                 shell_problems.append("%s %s" % (family, tool))
-            if tool in ("opencode", "claude"):
+            if tool in ("opencode", "claude", "grok"):
                 if "$ARGUMENTS" not in text:
                     args_problems.append("%s %s missing" % (family, tool))
             else:
@@ -2235,8 +2346,12 @@ def test_install_agent_commands():
     check("agent command spec path resolves to a real file", not spec_problems, spec_problems)
     check("agent command empty-idea guard present", not guard_problems, guard_problems)
     check("agent commands have no shell blocks", not shell_problems, shell_problems)
-    check("$ARGUMENTS only in OpenCode and Claude commands", not args_problems, args_problems)
-    check("Cursor command cites the user message after the command", not cursor_problems, cursor_problems)
+    check("$ARGUMENTS only in OpenCode, Claude Code and Grok Build commands", not args_problems, args_problems)
+    check(
+        "Cursor and Antigravity commands cite the user message after the command",
+        not cursor_problems,
+        cursor_problems,
+    )
 
     before = {str(p): p.read_bytes() for p in all_files}
     second = subprocess.run(
@@ -2258,6 +2373,10 @@ def test_install_agent_commands():
 
     stale = paths["qdev"]["claude"]
     write_file(stale, read_text(stale) + "\nstale edit\n")
+    stale_grok = paths["qdev"]["grok"]
+    write_file(stale_grok, read_text(stale_grok) + "\nstale edit\n")
+    stale_antigravity = paths["qdev"]["antigravity"]
+    write_file(stale_antigravity, read_text(stale_antigravity) + "\nstale edit\n")
     repaired = subprocess.run(
         install_cmd,
         cwd=str(BASE),
@@ -2271,6 +2390,8 @@ def test_install_agent_commands():
         "marked agent command with stale content is rewritten",
         repaired.returncode == 0
         and stale.read_bytes() == before[str(stale)]
+        and stale_grok.read_bytes() == before[str(stale_grok)]
+        and stale_antigravity.read_bytes() == before[str(stale_antigravity)]
         and "agent command wrote:" in repaired.stdout,
         repaired.stdout + repaired.stderr,
     )
@@ -2278,6 +2399,12 @@ def test_install_agent_commands():
     foreign_home = BASE / "commands-foreign-home"
     foreign_path = foreign_home / ".config" / "opencode" / "commands" / "qdev.md"
     write_file(foreign_path, "# hand written command\nkeep me\n")
+    foreign_antigravity_path = (
+        foreign_home / ".gemini" / "config" / "skills" / "qdev" / "SKILL.md"
+    )
+    foreign_grok_path = foreign_home / ".grok" / "skills" / "qdev" / "SKILL.md"
+    write_file(foreign_antigravity_path, "# hand written skill\nkeep me\n")
+    write_file(foreign_grok_path, "# hand written skill\nkeep me\n")
     foreign = subprocess.run(
         [
             PY,
@@ -2300,9 +2427,16 @@ def test_install_agent_commands():
         "foreign agent command without marker is skipped",
         foreign.returncode == 0
         and read_text(foreign_path) == "# hand written command\nkeep me\n"
+        and read_text(foreign_antigravity_path) == "# hand written skill\nkeep me\n"
+        and read_text(foreign_grok_path) == "# hand written skill\nkeep me\n"
+        and foreign.stdout.count("skipped (foreign file, missing qp marker)") >= 3
         and "skipped" in foreign.stdout
         and (foreign_home / ".claude" / "commands" / "qdev.md").is_file()
-        and (foreign_home / ".cursor" / "skills" / "qdev" / "SKILL.md").is_file(),
+        and (foreign_home / ".cursor" / "skills" / "qdev" / "SKILL.md").is_file()
+        and (
+            foreign_home / ".gemini" / "config" / "skills" / "qhpc" / "SKILL.md"
+        ).is_file()
+        and (foreign_home / ".grok" / "skills" / "qhpc" / "SKILL.md").is_file(),
         foreign.stdout + foreign.stderr,
     )
 
@@ -2332,11 +2466,54 @@ def test_install_agent_commands():
         and (no_commands_home / ".config" / "opencode" / "AGENTS.md").is_file()
         and (no_commands_home / ".claude" / "CLAUDE.md").is_file()
         and (no_commands_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc").is_file()
+        and (no_commands_home / ".gemini" / "config" / "rules" / "q-protocol.md").is_file()
+        and (no_commands_home / ".grok" / "rules" / "q-protocol.md").is_file()
         and not (no_commands_home / ".config" / "opencode" / "commands").exists()
         and not (no_commands_home / ".claude" / "commands").exists()
         and not (no_commands_home / ".cursor" / "skills").exists()
+        and not (no_commands_home / ".gemini" / "config" / "skills").exists()
+        and not (no_commands_home / ".grok" / "skills").exists()
         and "agent command" not in off.stdout,
         off.stdout + off.stderr,
+    )
+
+    no_rules_home = BASE / "rules-off-home"
+    rules_off = subprocess.run(
+        [
+            PY,
+            str(REPO / "install_qp.py"),
+            "--bin-dir",
+            str(BASE / "rules-off-bin"),
+            "--data-dir",
+            str(BASE / "rules-off-data"),
+            "--home",
+            str(no_rules_home),
+            "--no-agent-rules",
+        ],
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    check(
+        "install_qp --no-agent-rules skips rules and keeps commands",
+        rules_off.returncode == 0
+        and not (no_rules_home / ".config" / "opencode" / "AGENTS.md").exists()
+        and not (no_rules_home / ".claude" / "CLAUDE.md").exists()
+        and not (
+            no_rules_home / ".cursor" / "rules" / "q-protocol-auto-discovery.mdc"
+        ).exists()
+        and not (no_rules_home / ".gemini" / "config" / "rules" / "q-protocol.md").exists()
+        and not (no_rules_home / ".grok" / "rules" / "q-protocol.md").exists()
+        and (no_rules_home / ".config" / "opencode" / "commands" / "qdev.md").is_file()
+        and (no_rules_home / ".claude" / "commands" / "qdev.md").is_file()
+        and (no_rules_home / ".cursor" / "skills" / "qdev" / "SKILL.md").is_file()
+        and (no_rules_home / ".gemini" / "config" / "skills" / "qdev" / "SKILL.md").is_file()
+        and (no_rules_home / ".grok" / "skills" / "qdev" / "SKILL.md").is_file()
+        and "auto-discovery" not in rules_off.stdout,
+        rules_off.stdout + rules_off.stderr,
     )
 
 

@@ -59,8 +59,8 @@ duplicate it and does not write it — the contract author (MrNavigator) writes 
 and never runs git — but it is the first pointer in the routing and in the session protocol. On
 contradiction it wins on decisions; numbers stay with `QSTATE.md`; `QAGENTS.md` wins on routing.
 `QAGENTS.md` is local; agents read it automatically when the global Q-PROTOKOL auto-discovery rule is
-installed (`install_qp.py` wires OpenCode, Claude Code and Cursor); otherwise the entry ritual is
-running `qp verify` and opening `QAGENTS.md`.
+installed (`install_qp.py` wires OpenCode, Claude Code, Cursor, Google Antigravity and Grok Build);
+otherwise the entry ritual is running `qp verify` and opening `QAGENTS.md`.
 
 ## How to install
 

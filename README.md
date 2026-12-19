@@ -102,7 +102,7 @@ Installed only after a core exists, on request with `qp add qdebug|qmeasure|qben
 
 ## Auto-discovery and manual entry
 
-`install_qp.py` adds an additive, idempotent rule to the user configs of OpenCode (`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`) and Cursor (`~/.cursor/rules/q-protocol-auto-discovery.mdc`): if `QAGENTS.md` exists at the repository root, the agent reads it before touching a file. `--no-agent-rules` skips the write; delete the marked block to remove it. Without the rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
+`install_qp.py` adds an additive, idempotent rule to the user configs of OpenCode (`~/.config/opencode/AGENTS.md`), Claude Code (`~/.claude/CLAUDE.md`), Cursor (`~/.cursor/rules/q-protocol-auto-discovery.mdc`), Google Antigravity (`~/.gemini/config/rules/q-protocol.md`, `trigger: always_on`) and Grok Build (`~/.grok/rules/q-protocol.md`): if `QAGENTS.md` exists at the repository root, the agent reads it before touching a file. `--no-agent-rules` skips the write; delete the marked block (or the dedicated rule file) to remove it. Without the rule the entry ritual is: run `qp verify`, then open `QAGENTS.md`.
 
 ## Quickstart
 
@@ -127,8 +127,8 @@ qp verify
 The contract author writes the family contract and stops. After your go the main session runs `qp verify`, opens `QAGENTS.md`, and commits are normal project commits made through the pre-commit hook.
 
 - **Windows:** the launcher is written to `~/.local/bin` as `qp.cmd`; add that folder to your `PATH`.
-- **Auto-discovery:** `install_qp.py` writes the rule by default to the OpenCode, Claude Code and Cursor user configs as a marked block (`<!-- qp:auto-discovery:begin -->` ... `<!-- qp:auto-discovery:end -->`). `--no-agent-rules` skips it; `--rules-only` applies only the rule; to remove it, delete the marked block.
-- **Family commands:** the same install writes `/qdev`, `/qhpc` and `/qmath` (user scope, OpenCode, Claude Code and Cursor) so you can type `/<family> <2-3 sentences>` in the project folder instead of pasting the prompt; `--no-agent-commands` skips them, and `qp prompt <family>` remains the fallback.
+- **Auto-discovery:** `install_qp.py` writes the rule by default to the OpenCode, Claude Code, Cursor, Google Antigravity and Grok Build user configs as a marked block (`<!-- qp:auto-discovery:begin -->` ... `<!-- qp:auto-discovery:end -->`), or as a dedicated marked rule file for Cursor, Antigravity and Grok Build. `--no-agent-rules` skips it; `--rules-only` applies only the rule; to remove it, delete the marked block or the dedicated rule file.
+- **Family commands:** the same install writes `/qdev`, `/qhpc` and `/qmath` (user scope, OpenCode, Claude Code, Cursor, Google Antigravity and Grok Build) so you can type `/<family> <2-3 sentences>` in the project folder instead of pasting the prompt; `--no-agent-commands` skips them, and `qp prompt <family>` remains the fallback.
 - **Other installers:** `uv tool install .` and `pipx install .` work from this checkout, but may need network access for the build backend. "No network" applies to `install_qp.py` and the checks.
 
 ## Things to keep in mind
