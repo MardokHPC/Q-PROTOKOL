@@ -12,14 +12,9 @@ Q-PROTOKOL is a local work protocol for coding agents: a written contract before
 
 ## Lifecycle
 
-```mermaid
-flowchart LR
-  init["qp init (qdev | qhpc | qmath)"] --> verify["qp verify"]
-  verify --> check["qp check --staged"]
-  check -->|"ok"| commit["git commit (pre-commit hook)"]
-  check -->|"violation"| blocked["commit blocked"]
-  commit -->|"next change"| check
-```
+<img src="assets/hero/lifecycle.gif" width="880" alt="Animated lifecycle flow: qp init (qdev | qhpc | qmath) → qp verify → qp check --staged; violation blocks the commit, fix and retry; ok runs git commit through the pre-commit hook, then next change or handoff, loop back to check.">
+
+*The lifecycle: `qp init` → `qp verify` → `qp check --staged` → commit or blocked, on loop.*
 
 ## What it is / What it is not
 
