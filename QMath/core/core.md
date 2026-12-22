@@ -1,8 +1,8 @@
-# Qdinger — the local memory protocol of a research repo
+# QMath — the local memory protocol of a research repo
 
-> **Qdinger-1 · 18/12/2026.** Five rules, three registries, one local layer.
-> It depends on no other document: a project can use Qdinger alone, beside an initial
-> contract, or on a repo that has already started. Qdinger names and changes nothing
+> **QMath-1 · 18/12/2026.** Five rules, three registries, one local layer.
+> It depends on no other document: a project can use QMath alone, beside an initial
+> contract, or on a repo that has already started. QMath names and changes nothing
 > that is not its own: its files live in a local layer and never enter git.
 
 ## The five rules
@@ -33,7 +33,7 @@ on disk.
 | `QAGENTS.md` | routing, session protocol, invariants, traps | almost never | no (local, excluded) |
 | `QMATHhandoff.md` (if it exists) | direction, decisions, standards; §14 amendments | written by the contract; then §14 only | no (local, excluded) |
 | `QHANDOFF.md` (or the declared `live_state` path) | live state: where we are, open, next 3 | end of session, overwritten | no (local, excluded) |
-| `QPROJECT.json` | machine state: `protocol` (`Qdinger-1`), `project`, `live_state`, `agents`, `version_file` (tracked `VERSION` if present, else `QVERSION`) | `qp init qmath` | no (local, excluded) |
+| `QPROJECT.json` | machine state: `protocol` (`QMath-1`), `project`, `live_state`, `agents`, `version_file` (tracked `VERSION` if present, else `QVERSION`) | `qp init qmath` | no (local, excluded) |
 | `QCLAIMS.md` | claim registry (`C-xx`, claim, status, date, source, notes) | whoever changes a status | no (local, excluded) |
 | `QNEGATIVES.md` | negative registry (`N-xx`, what died, evidence, why it died, date) | when something dies | no (local, excluded) |
 | `QPROBES.md` | probe registry (`P-xx`, question, claim, gate, kill, budget, status, outcome) | pre-registration and closure | no (local, excluded) |
@@ -48,7 +48,7 @@ ISO date, a value containing a digit, a source and a configuration; a pointer `Q
 name a data row, never the header.
 
 **`QMATHhandoff.md` is gold.** If it exists, it is the first document to read: it says what we
-build, with which conventions and in what order. Qdinger does not duplicate, write or declare it;
+build, with which conventions and in what order. QMath does not duplicate, write or declare it;
 it lives as a local excluded file and must never be tracked (the leak guard fails if it is staged
 or tracked). On contradiction the contract wins on decisions and scope (unless a more recent
 §14); numbers stay with `QSTATE.md`, claim status with `QCLAIMS.md`, machine facts with
@@ -66,7 +66,7 @@ exit 2):
 qp init qmath [--name <project>] [--dry-run]
 ```
 
-- **Local layer and names.** `qp init qmath` creates the Qdinger layer files `QAGENTS.md`,
+- **Local layer and names.** `qp init qmath` creates the QMath layer files `QAGENTS.md`,
   `QPROJECT.json`, `QHANDOFF.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md` (plus `QVERSION`
   when the project has no tracked `VERSION`). `QSTATE.md` is not created by `qp init qmath` and
   appears with the first measurement; `QMATHhandoff.md` is written by the contract author. The
@@ -85,7 +85,7 @@ qp init qmath [--name <project>] [--dry-run]
   the default `<common>/hooks` dir) as the delegate, then writes proxy wrappers for every
   standard client hook name. Each proxy runs the delegate's hook of the same name when present
   and runnable, with the original arguments and cwd, and keeps its exit status. Only `pre-commit`
-  adds the Qdinger step after the delegate succeeds: `qp hook pre-commit` resolves the current
+  adds the QMath step after the delegate succeeds: `qp hook pre-commit` resolves the current
   worktree root; layer absent in this worktree means notice and exit 0; layer present means
   `qp check --staged`; `qp` missing or broken means message and exit 1. If another tool later
   overwrites `core.hooksPath`, `qp verify` reports the failure and rerunning `qp init qmath` re-chains.
@@ -94,7 +94,7 @@ qp init qmath [--name <project>] [--dry-run]
 - **M0 and contract flow.** New project: `git init -b main`, local git identity (`user.name` and
   `user.email`), `qp init qmath`, `qp verify`; existing clone: `qp init qmath` only. M0 makes no
   commit of its own: the first normal project commit happens through the pre-commit hook when
-  there is something to commit. The contract prompt sends OpenAimer to write only `QMATHhandoff.md`
+  there is something to commit. The contract prompt sends QMath to write only `QMATHhandoff.md`
   and stop with a report of at most 10 lines; after the user's explicit go the main session runs
   `qp verify` (and `qp init qmath` only if the layer is missing). In every fresh clone or linked
   worktree run `qp init qmath` again: the layer and the local git config do not travel with the
@@ -128,16 +128,16 @@ qp init qmath [--name <project>] [--dry-run]
 
 | scenario | what changes |
 |---|---|
-| **Qdinger alone** | `QAGENTS.md` holds routing, protocol and invariants in the local layer. It is the default: nothing else is needed |
-| **Qdinger + initial contract (OpenAimer)** | `QMATHhandoff.md` is gold and lives outside git: direction, decisions, standards. `QAGENTS.md` points to it and does not copy it; registries hold statuses, numbers and negatives. The contract is never declared in `QPROJECT.json` |
+| **QMath alone** | `QAGENTS.md` holds routing, protocol and invariants in the local layer. It is the default: nothing else is needed |
+| **QMath + initial contract** | `QMATHhandoff.md` is gold and lives outside git: direction, decisions, standards. `QAGENTS.md` points to it and does not copy it; registries hold statuses, numbers and negatives. The contract is never declared in `QPROJECT.json` |
 | **already-started project** | `qp init qmath --dry-run` shows the gaps; an existing project keeps its tracked files untouched. The layer is additive and excluded; a taken name gets another `Q`, and a file at an already-mapped destination that is not protocol-owned is refused (exit 2), never overwritten |
 
 ## Extensions
 
-Qdinger is the single memory core of a worktree; specialist protocols are extensions, never a
+QMath is the single memory core of a worktree; specialist protocols are extensions, never a
 second core. Extensions are installed with `qp add <name>` and their checks run inside
 `qp check` from the same engine: there are no scripts copied into the project. The check runs the
-Qdinger core check first, then the check of each installed extension; any non-zero exit blocks
+QMath core check first, then the check of each installed extension; any non-zero exit blocks
 the commit and names the failing check. An extension:
 
 - owns only its own namespaced layer files and never `QAGENTS.md`, `QHANDOFF.md`, `QPROJECT.json`,
@@ -147,21 +147,21 @@ the commit and names the failing check. An extension:
 - never writes the core's state files or registries from the hook;
 - runs without network, credentials or hardware, using Python 3.8+ standard library and git only.
 
-Compatibility on the Qdinger-1 core: `qp add qdebug` and `qp add qbench` are supported;
-`qp add qmeasure` is refused (exit 2) because Qdinger itself already validates its own
+Compatibility on the QMath-1 core: `qp add qdebug` and `qp add qbench` are supported;
+`qp add qmeasure` is refused (exit 2) because QMath itself already validates its own
 `QSTATE.md` rows.
 
 ## Maintenance
 
-- **Version and fields.** `QPROJECT.json` declares `protocol` = `Qdinger-1`; an unknown protocol
+- **Version and fields.** `QPROJECT.json` declares `protocol` = `QMath-1`; an unknown protocol
   value makes `qp` stop with exit 2. `live_state` points to `QHANDOFF.md` and must name the
   declared version; `agents` points to `QAGENTS.md`; `version_file` defaults to the tracked
   `VERSION` if the project has one, else local `QVERSION` (a tracked `VERSION` is never renamed or
   touched; extra fields in the declaration are ignored).
 - **Names and ownership.** One table of logical names lives inside `qp`; the resolved physical
   names are stored per worktree in `<gitdir>/qprotocol/names.json`. Collision resolution prepends
-  `Q` until the name is free. Layer files carry the `Qdinger-1` ownership marker in the form
-  their format allows (`<!-- Qdinger-1 -->` in Markdown); `qp` identifies its own files by
+  `Q` until the name is free. Layer files carry the `QMath-1` ownership marker in the form
+  their format allows (`<!-- QMath-1 -->` in Markdown); `qp` identifies its own files by
   marker, not by name, so renamed or collision-prefixed files are still recognised. A file
   without the expected marker is foreign: `qp init`/`qp add` refuse it (exit 2) and never
   overwrite it. The leak guard uses only the exact resolved path set, never a `Q*` glob.
@@ -197,7 +197,7 @@ Compatibility on the Qdinger-1 core: `qp add qdebug` and `qp add qbench` are sup
 - Registries are not filled for bureaucracy: rows are added before running probes and when
   something dies. A probe without gate, kill and budget does not pass the verifier.
 
-## What Qdinger is not
+## What QMath is not
 
 - It is not a project contract and does not say what to build: that, if needed, is `QMATHhandoff.md`.
 - It is not a diary or a changelog: chronology has `history/`, decisions the contract.
@@ -216,4 +216,4 @@ Compatibility on the Qdinger-1 core: `qp add qdebug` and `qp add qbench` are sup
   configuration (exclude block, hooks configuration, worktree state) of the repository where it
   is initialized.
 
-Qdinger-1 — 18/12/2026.
+QMath-1 — 18/12/2026.

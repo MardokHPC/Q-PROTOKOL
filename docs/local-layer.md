@@ -18,7 +18,7 @@ The layer for a family is described by the table of logical names in `qp/names.p
 
 Extensions add their own resolved paths after the core exists: QDebug adds `bugs` (`QBUGS.md`), QMeasure adds `measure` (`QMEASURE.json`), QBench adds the directory `bench_dir` (`Qbench/`) and `bench` (`Qbench/qbench.json`). Installed extension paths are added to the same mapping, exclude block and mirror.
 
-`QPROJECT.json` records the protocol (`QBoy-1`, `QMan-1` or `Qdinger-1`), project name, version, version file, branch, live state and agents paths, release metadata and the date. Templates for `QAGENTS.md` and the handoff file carry the protocol markers used to verify ownership.
+`QPROJECT.json` records the protocol (`QDev-1`, `QHPC-1` or `QMath-1`), project name, version, version file, branch, live state and agents paths, release metadata and the date. Templates for `QAGENTS.md` and the handoff file carry the protocol markers used to verify ownership.
 
 ## Ownership, names and collisions
 

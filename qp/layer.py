@@ -1060,7 +1060,7 @@ def _plan_extension(repo, mapping, extension):
     if protocol not in allowed:
         if extension == "qmeasure" and protocol == names.PROTOCOL_QMATH:
             raise LayerError(
-                "requires a QBoy-1 or QMan-1 core; Qdinger-1 is out of scope", 2
+                "requires a QDev-1 or QHPC-1 core; QMath-1 is out of scope", 2
             )
         raise LayerError(
             "%s requires one of: %s (found %s)"

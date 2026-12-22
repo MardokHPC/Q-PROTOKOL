@@ -81,7 +81,7 @@ Pass every point. If one fails, fix the document — not the checklist.
     path ignored by the marked anchored block and neither tracked nor staged; hook active: local
     `core.hooksPath` resolves to our hooks directory with wrapper set present and delegate recorded;
     state consistent with `qp check`); `qp status` reports present (exit 0); `git ls-files` lists no
-    Q layer file; `QPROJECT.json` declares `QMan-1` and matches `QVERSION` when the project has no
+    Q layer file; `QPROJECT.json` declares `QHPC-1` and matches `QVERSION` when the project has no
     tracked `VERSION`; `QSTATE.md` is not created by init and exists only after the first measured
     number; `QHPChandoff.md` is local and ignored, never committed; the first normal project
     commit, when there is something to commit, runs through the pre-commit hook.

@@ -1,8 +1,8 @@
 # QMeasure — measurement provenance for `QSTATE.md`
 
 > **QMeasure-1 · 17/12/2026.** One strict row schema, one local configuration file, one built-in
-> check. QMeasure is an extension of the local `qp` layer for repositories with a **QBoy-1**
-> (QDev) or **QMan-1** (QHPC) memory core; it is refused on **Qdinger-1** (QMath), which already
+> check. QMeasure is an extension of the local `qp` layer for repositories with a **QDev-1**
+> or **QHPC-1** memory core; it is refused on **QMath-1**, which already
 > validates its own state file. It is added after the core with `qp add qmeasure` and owns only its
 > own local configuration file (`QMEASURE.json`) and validates the rows of the core's local
 > `QSTATE.md`. It never duplicates or writes core files (`QAGENTS.md`, `QHANDOFF.md`,
@@ -80,7 +80,7 @@ see the installation section):
   these identifiers without copying them. Keeping the definitions in QMeasure's own local file
   gives one owner, keeps the check deterministic from the working tree, and lets QMeasure stay
   independent of the core's state files.
-- `QSTATE.md` stays owned by QBoy/QMan: it holds the rows, and this extension only validates their
+- `QSTATE.md` stays owned by QDev/QHPC: it holds the rows, and this extension only validates their
   provenance. The file is local, its physical name resolves through the layer mapping (default
   `QSTATE.md`). A table with the fixed header is located anywhere in `QSTATE.md`; other tables
   (for example the Identity table) are ignored. More than one table with the fixed header is
@@ -112,7 +112,7 @@ Exit codes follow the suite:
 
 ### If `QSTATE.md` is absent
 
-QMeasure exits `0` and reports that there is no `QSTATE.md` to verify. QBoy and QMan state that
+QMeasure exits `0` and reports that there is no `QSTATE.md` to verify. QDev and QHPC state that
 `QSTATE.md` **is not born with the project**: it appears the day the first measurement exists, and
 an empty numbers file would be decorative. `qp add qmeasure` therefore never creates `QSTATE.md`,
 and installing QMeasure on a project before its first measurement must not block commits. Once
@@ -143,8 +143,8 @@ QMeasure is added to an existing local layer, after the core:
 qp add qmeasure [--dry-run]
 ```
 
-Prerequisites: the clone has a QBoy-1 or QMan-1 core layer installed with `qp init qdev` or
-`qp init qhpc`; a Qdinger-1 project (`qp init qmath`) is refused with exit `2`, because Qdinger
+Prerequisites: the clone has a QDev-1 or QHPC-1 core layer installed with `qp init qdev` or
+`qp init qhpc`; a QMath-1 project (`qp init qmath`) is refused with exit `2`, because QMath
 validates its own state rows. A folder without a core layer or with an unsupported protocol is
 refused with exit `2` and nothing is written.
 
@@ -198,7 +198,7 @@ copy from the layer mirror in `<gitdir>/qprotocol/layer/`.
 - It is not a second memory core and does not own version, branch, live state or `QPROJECT.json`.
 - It does not prove that an artifact was produced by the declared command or that a number is
   correct; it checks the provenance structure and raw-byte hashes.
-- It does not cover Qdinger projects; Qdinger validates its own state rows.
+- It does not cover QMath projects; QMath validates its own state rows.
 - It does not require any service, network access, credential or dependency beyond Python 3.8+
   and git.
 

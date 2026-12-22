@@ -148,13 +148,13 @@ def check(repo, staged=False, out=None, refresh=None):
         return 2
     if protocol == names.PROTOCOL_QMATH:
         print(
-            "qmeasure: configuration error: requires a QBoy-1 or QMan-1 core; Qdinger-1 is out of scope",
+            "qmeasure: configuration error: requires a QDev-1 or QHPC-1 core; QMath-1 is out of scope",
             file=out,
         )
         return 2
     if protocol not in names.EXTENSION_CORES["qmeasure"]:
         print(
-            "qmeasure: configuration error: requires a QBoy-1 or QMan-1 core; %s is out of scope"
+            "qmeasure: configuration error: requires a QDev-1 or QHPC-1 core; %s is out of scope"
             % protocol,
             file=out,
         )

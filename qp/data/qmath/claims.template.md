@@ -1,5 +1,5 @@
 # QCLAIMS — {{PROJECT}}
-<!-- Qdinger-1:claims -->
+<!-- QMath-1:claims -->
 
 > Registry of claims. **A claim without status and source does not exist.**
 > Statuses: `open` · `conditional` · `numerical-evidence` · `proved` · `refuted`.

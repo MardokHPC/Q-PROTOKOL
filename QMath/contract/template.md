@@ -1,7 +1,7 @@
-# template.md — skeleton of `QMATHhandoff.md` for OpenAimer
+# template.md — skeleton of `QMATHhandoff.md` for QMath
 
 Structure of the initial contract of a mathematical or theoretical research project, aligned with
-Qdinger-1. OpenAimer writes one `QMATHhandoff.md` per project; this file is the skeleton it follows.
+QMath-1. QMath writes one `QMATHhandoff.md` per project; this file is the skeleton it follows.
 When a better one comes out, replace this file: do not append sections.
 
 General rule: **every section must be able to make someone go wrong if it is missing.** If a
@@ -61,7 +61,7 @@ installed, write `adversarial review not performed`.
 | `<path>` | `<tag>` | `<hash>` | `<name <email>>` | `<clean, n commits>` |
 
 **This folder, checked on `<YYYY-MM-DD>`.** `<git status, branch, commit; whether qp is available
-and the local Qdinger layer is present; what already exists: only documents or also
+and the local QMath layer is present; what already exists: only documents or also
 proofs/computations>`.
 
 **Machine, if computation is needed.** `<OS, CPU, RAM, optional GPU and toolkit, versions; what is not
@@ -149,7 +149,7 @@ Already a theorem: `<what>` — `[declared]`, `<source>`. Open: `<what remains>`
 
 **Independent oracle (where there is computation).** `<second method that shares no code with the first>`.
 
-**Committed artifacts (project files; the local Qdinger layer is never tracked).**
+**Committed artifacts (project files; the local QMath layer is never tracked).**
 
 | artifact | what it proves | command that reproduces it | hash or exit code |
 |---|---|---|---|
@@ -161,18 +161,18 @@ Already a theorem: `<what>` — `[declared]`, `<source>`. Open: `<what remains>`
 > (measurable: runs, size, machine time), all owned by `QPROBES.md`. At least one gate, if it fails,
 > changes the shape of the project. No estimate in hours as progress.
 
-**M0 — initialize the Qdinger layer.**
+**M0 — initialize the QMath layer.**
 
 `qp` is the protocol engine installed once per user/machine; nothing is copied into the project.
 In the canonical flow `qp init qmath` is run before the contract prompt (after `git init -b main`
 and local identity on a new project, or directly in an existing clone); it may already be done,
 and if it is not, the main session runs the commands below after the user's explicit go.
 `<Q-PROTOKOL>` is the path to the Q-PROTOKOL checkout. The layer files are local and excluded from
-git: `qp init qmath` creates `QAGENTS.md`, `QPROJECT.json` (`protocol` = `Qdinger-1`),
+git: `qp init qmath` creates `QAGENTS.md`, `QPROJECT.json` (`protocol` = `QMath-1`),
 `QHANDOFF.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md` (plus `QVERSION` when the project has
 no tracked `VERSION`), and the hook that runs `qp check --staged` on a commit. `QSTATE.md` is not
 created by `qp init qmath`: it appears with the first measured number. `QMATHhandoff.md` is written
-by OpenAimer and is local too. No protocol file is ever staged or tracked. The contract author
+by QMath and is local too. No protocol file is ever staged or tracked. The contract author
 writes only `QMATHhandoff.md` and stops, and after the user's explicit go the main session runs
 `qp verify` (and `qp init qmath --name <project>` only if the layer is missing). M0 makes no commit
 of its own: the first normal project commit, when there is something to commit, goes through the
@@ -214,7 +214,7 @@ Register each `P-xx` row in `QPROBES.md` before running; closure follows `QPROBE
 
 - Language of this document: `<English (default) or the language fixed by the project>`.
 - Language of repo files and commands: `<...>`.
-- Local documents, never tracked: `QMATHhandoff.md` and the local Qdinger layer (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`, `QSTATE.md` from the first measurement, and `QVERSION` when the project has no tracked `VERSION`); physical names may gain a leading `Q` on collision as recorded in `<gitdir>/qprotocol/names.json`. `history/` is tracked.
+- Local documents, never tracked: `QMATHhandoff.md` and the local QMath layer (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`, `QSTATE.md` from the first measurement, and `QVERSION` when the project has no tracked `VERSION`); physical names may gain a leading `Q` on collision as recorded in `<gitdir>/qprotocol/names.json`. `history/` is tracked.
 - Agent definitions live in the user scope of the framework, never inside the repository: in OpenCode, `~/.config/opencode/agents/<name>.md`. Whoever clones the repository installs their own agents and may use another framework; the repository contains no agent definitions. The subagents proposed for this project are listed in §8.1.
 - Other convention: `<...>`.
 
@@ -280,7 +280,7 @@ as an optional example, never as a dependency and never with an app, corpus inde
 ~~~text
 You are the research session for <project>. Read QMATHhandoff.md in full.
 If the local layer is missing: in <folder>, if the folder is not a git repo run `git init -b main`; set local `git config user.name "<Name>"` and `git config user.email "<email>"`; run `qp init qmath --name <project>`. If the folder is already a git repository, run only `qp init qmath --name <project>` and do not reinitialize it or change its identity.
-Entry: run `qp verify` (must exit 0: mapping and layer files present, layer ignored and untracked, hook active, state consistent) and `qp check`; open QAGENTS.md (the Qdinger layer is local and never tracked; agent frameworks do not auto-read QAGENTS.md). No protocol layer file is in git. M0 makes no commit of its own: when there is something to commit, make a normal project commit through the hook, never a protocol commit. If `qp verify` does not pass, stop and report the command and the error.
+Entry: run `qp verify` (must exit 0: mapping and layer files present, layer ignored and untracked, hook active, state consistent) and `qp check`; open QAGENTS.md (the QMath layer is local and never tracked; agent frameworks do not auto-read QAGENTS.md). No protocol layer file is in git. M0 makes no commit of its own: when there is something to commit, make a normal project commit through the hook, never a protocol commit. If `qp verify` does not pass, stop and report the command and the error.
 After a clone or in a new worktree, run `qp init qmath` again (the layer and local git config do not travel with the clone).
 First probe: P-01 — <probe>. Stop criterion: <gate or kill of P-01>.
 Constraints: no publication, spending or registration without consent; no number outside QSTATE.md; no protocol layer file in git.
@@ -295,7 +295,7 @@ No dependency on sibling projects; `<...>`.
 
 At signing (`<YYYY-MM-DD>`): only documents / `<artifacts>`.
 Live state: `QHANDOFF.md` or the project's declared `live_state` path. Not updated after signing.
-The local Qdinger layer is initialized by `qp init qmath` (M0); nothing of it is tracked.
+The local QMath layer is initialized by `qp init qmath` (M0); nothing of it is tracked.
 
 ## §14 — Amendments
 

@@ -1,5 +1,5 @@
 # QPROBES — {{PROJECT}}
-<!-- Qdinger-1:probes -->
+<!-- QMath-1:probes -->
 
 > Registry of probes. **Pre-register before running**: gate, kill and budget are not written after the number.
 > `claim`: `C-xx` existing in `QCLAIMS.md`. `status`: `planned` · `in-progress` · `passed` · `killed` · `withdrawn`.

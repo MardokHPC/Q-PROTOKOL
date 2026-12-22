@@ -1,4 +1,4 @@
-"""QBoy-1 (QDev) state check for the local layer."""
+"""QDev-1 state check for the local layer."""
 
 from __future__ import annotations
 

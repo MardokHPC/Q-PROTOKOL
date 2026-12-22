@@ -1,8 +1,8 @@
 # QDebug — the defect cycle of a software repo
 
 > **QDebug-1 · 17/12/2026.** One local registry, one rule, one built-in check.
-> QDebug is an extension of the local `qp` layer: it is added after a core (`QBoy-1`, `QMan-1` or
-> `Qdinger-1`) with `qp add qdebug` and owns only its own local file (`QBUGS.md`, resolved through
+> QDebug is an extension of the local `qp` layer: it is added after a core (`QDev-1`, `QHPC-1` or
+> `QMath-1`) with `qp add qdebug` and owns only its own local file (`QBUGS.md`, resolved through
 > the layer mapping). It never duplicates or writes core files (`QAGENTS.md`, `QHANDOFF.md`,
 > `QPROJECT.json`, the core registry files), and its check is built into `qp`; no script or hook
 > is copied into the project.
@@ -70,7 +70,7 @@ qp add qdebug [--dry-run]
 ```
 
 Prerequisites: the clone has a core layer installed with `qp init qdev|qhpc|qmath` (so its
-protocol is `QBoy-1`, `QMan-1` or `Qdinger-1`), and `qp verify` is green. QDebug supports all three
+protocol is `QDev-1`, `QHPC-1` or `QMath-1`), and `qp verify` is green. QDebug supports all three
 cores; a folder without a core layer or with an unsupported protocol is refused with exit `2` and
 nothing is written.
 

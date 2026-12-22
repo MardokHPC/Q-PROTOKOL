@@ -302,7 +302,7 @@ def test_cli_basics(outside):
             result.returncode == 0
             and contract in result.stdout
             and "QAGENTS.md" in result.stdout
-            and ("MrContract.md" in result.stdout if family == "qhpc" else "OpenAimer.md" in result.stdout),
+            and "contract.md" in result.stdout,
             result.stdout[:240],
         )
     for extension in ("qdebug", "qmeasure", "qbench"):
@@ -552,7 +552,7 @@ def test_init_basic():
     state = json.loads(read_text(repo / "QPROJECT.json"))
     check(
         "QPROJECT fields",
-        state.get("protocol") == "QBoy-1"
+        state.get("protocol") == "QDev-1"
         and state.get("project") == "project-a"
         and state.get("version") == "0.1.0"
         and state.get("version_file") == "QVERSION"
@@ -565,11 +565,11 @@ def test_init_basic():
     handoff_text = read_text(repo / "QHANDOFF.md")
     check(
         "QAGENTS marker and project name",
-        "<!-- QBoy-1:agents -->" in agents_text and "project-a" in agents_text,
+        "<!-- QDev-1:agents -->" in agents_text and "project-a" in agents_text,
     )
     check(
         "QHANDOFF marker and version",
-        "<!-- QBoy-1:live_state -->" in handoff_text and "0.1.0" in handoff_text,
+        "<!-- QDev-1:live_state -->" in handoff_text and "0.1.0" in handoff_text,
     )
     check("QVERSION content", read_text(repo / "QVERSION").strip() == "0.1.0")
     listed = git(("ls-files",), repo).stdout.strip()
@@ -579,7 +579,7 @@ def test_init_basic():
     paths = mapping.get("paths", {})
     check(
         "names.json protocol and family",
-        mapping.get("protocol") == "QBoy-1" and mapping.get("family") == "qdev",
+        mapping.get("protocol") == "QDev-1" and mapping.get("family") == "qdev",
     )
     check(
         "names.json resolved base defaults",
@@ -710,7 +710,7 @@ def test_init_basic():
     check(
         "status reports layer and missing contract",
         status_result.returncode == 0
-        and "QBoy-1" in status_result.stdout
+        and "QDev-1" in status_result.stdout
         and "project-a" in status_result.stdout
         and "QAGENTS.md" in status_result.stdout
         and "QDEVhandoff.md: missing" in status_result.stdout,
@@ -830,7 +830,7 @@ def test_collisions():
         result.returncode == 0
         and read_text(repo / "QAGENTS.md") == foreign
         and (repo / "QQAGENTS.md").is_file()
-        and "<!-- QBoy-1:agents -->" in read_text(repo / "QQAGENTS.md")
+        and "<!-- QDev-1:agents -->" in read_text(repo / "QQAGENTS.md")
         and mapping["paths"]["agents"] == "QQAGENTS.md"
         and state["agents"] == "QQAGENTS.md",
         result.stdout + result.stderr,
@@ -2244,9 +2244,9 @@ def test_install_agent_commands():
         timeout=180,
     )
     families = (
-        ("qdev", "QDev/MrNavigator/MrNavigator.md", "QDev contract prompt (MrNavigator)"),
-        ("qhpc", "QHPC/MrContract/MrContract.md", "QHPC contract prompt (MrContract)"),
-        ("qmath", "QMath/OpenAimer/OpenAimer.md", "QMath contract prompt (OpenAimer)"),
+        ("qdev", "QDev/contract/contract.md", "QDev contract prompt"),
+        ("qhpc", "QHPC/contract/contract.md", "QHPC contract prompt"),
+        ("qmath", "QMath/contract/contract.md", "QMath contract prompt"),
     )
     paths = {}
     for family, _spec, _description in families:
@@ -2553,7 +2553,7 @@ def test_init_qhpc():
     paths = mapping.get("paths", {})
     check(
         "qhpc QPROJECT fields",
-        state.get("protocol") == "QMan-1"
+        state.get("protocol") == "QHPC-1"
         and state.get("project") == "project-hpc"
         and state.get("version") == "0.1.0"
         and state.get("version_file") == "QVERSION"
@@ -2565,7 +2565,7 @@ def test_init_qhpc():
     check(
         "qhpc mapping has base keys only",
         mapping.get("family") == "qhpc"
-        and mapping.get("protocol") == "QMan-1"
+        and mapping.get("protocol") == "QHPC-1"
         and set(paths) == {"agents", "project", "version_file", "live_state", "contract", "state"}
         and paths.get("contract") == "QHPChandoff.md"
         and paths.get("agents") == "QAGENTS.md"
@@ -2576,10 +2576,10 @@ def test_init_qhpc():
     handoff_text = read_text(repo / "QHANDOFF.md")
     check(
         "qhpc markers and contract pointer",
-        "<!-- QMan-1:agents -->" in agents_text
+        "<!-- QHPC-1:agents -->" in agents_text
         and "QHPChandoff.md" in agents_text
         and "project-hpc" in agents_text
-        and "<!-- QMan-1:live_state -->" in handoff_text
+        and "<!-- QHPC-1:live_state -->" in handoff_text
         and "0.1.0" in handoff_text,
     )
     exclude = read_text(exclude_path)
@@ -2605,7 +2605,7 @@ def test_init_qhpc():
         "qhpc status reports family, protocol and no extensions",
         status.returncode == 0
         and "qhpc" in status.stdout
-        and "QMan-1" in status.stdout
+        and "QHPC-1" in status.stdout
         and "extensions: (none)" in status.stdout
         and "QHPChandoff.md: missing" in status.stdout,
         status.stdout,
@@ -2638,7 +2638,7 @@ def test_init_qhpc():
         col.returncode == 0
         and read_text(collision / "QAGENTS.md") == "# project agents\n"
         and col_mapping.get("paths", {}).get("agents") == "QQAGENTS.md"
-        and "<!-- QMan-1:agents -->" in read_text(collision / "QQAGENTS.md")
+        and "<!-- QHPC-1:agents -->" in read_text(collision / "QQAGENTS.md")
         and qp(("verify",), collision).returncode == 0,
         col.stdout + col.stderr,
     )
@@ -2687,7 +2687,7 @@ def test_init_qmath():
     paths = mapping.get("paths", {})
     check(
         "qmath QPROJECT fields",
-        state.get("protocol") == "Qdinger-1"
+        state.get("protocol") == "QMath-1"
         and state.get("project") == "project-math"
         and state.get("version") == "0.1.0"
         and state.get("version_file") == "QVERSION"
@@ -2698,7 +2698,7 @@ def test_init_qmath():
     check(
         "qmath mapping has base and registry keys",
         mapping.get("family") == "qmath"
-        and mapping.get("protocol") == "Qdinger-1"
+        and mapping.get("protocol") == "QMath-1"
         and set(paths)
         == {
             "agents",
@@ -2724,15 +2724,15 @@ def test_init_qmath():
     probes_text = read_text(repo / "QPROBES.md")
     check(
         "qmath markers and Q table headers",
-        "<!-- Qdinger-1:agents -->" in agents_text
+        "<!-- QMath-1:agents -->" in agents_text
         and "QMATHhandoff.md" in agents_text
-        and "<!-- Qdinger-1:live_state -->" in handoff_text
+        and "<!-- QMath-1:live_state -->" in handoff_text
         and "0.1.0" in handoff_text
-        and "<!-- Qdinger-1:claims -->" in claims_text
+        and "<!-- QMath-1:claims -->" in claims_text
         and "| id | claim | status | date | source | notes |" in claims_text
-        and "<!-- Qdinger-1:negatives -->" in negatives_text
+        and "<!-- QMath-1:negatives -->" in negatives_text
         and "| id | what died | evidence | why it died | date |" in negatives_text
-        and "<!-- Qdinger-1:probes -->" in probes_text
+        and "<!-- QMath-1:probes -->" in probes_text
         and "| id | question | claim | gate | kill | budget | status | outcome |" in probes_text,
     )
     exclude = read_text(exclude_path)
@@ -2762,7 +2762,7 @@ def test_init_qmath():
         "qmath status reports family, protocol and no extensions",
         status.returncode == 0
         and "qmath" in status.stdout
-        and "Qdinger-1" in status.stdout
+        and "QMath-1" in status.stdout
         and "extensions: (none)" in status.stdout
         and "QMATHhandoff.md: missing" in status.stdout,
         status.stdout,
@@ -2785,34 +2785,34 @@ def test_init_qmath():
     today = datetime.date.today().isoformat()
     write_file(
         repo / "QCLAIMS.md",
-        "# QCLAIMS — project-math\n<!-- Qdinger-1:claims -->\n\n"
+        "# QCLAIMS — project-math\n<!-- QMath-1:claims -->\n\n"
         "| id | claim | status | date | source | notes |\n"
         "|---|---|---|---|---|---|\n"
         "| C-01 | baseline claim | open | %s | — | |\n" % today,
     )
     write_file(
         repo / "QPROBES.md",
-        "# QPROBES — project-math\n<!-- Qdinger-1:probes -->\n\n"
+        "# QPROBES — project-math\n<!-- QMath-1:probes -->\n\n"
         "| id | question | claim | gate | kill | budget | status | outcome |\n"
         "|---|---|---|---|---|---|---|---|\n"
         "| P-01 | does it hold? | C-01 | gate: x | kill: y | budget: 1 run | planned | — |\n",
     )
     valid = qp(("check",), repo)
     check(
-        "qdinger passes valid open claim and planned probe fixture",
+        "qmath passes valid open claim and planned probe fixture",
         valid.returncode == 0 and "memory consistent" in valid.stdout,
         valid.stdout + valid.stderr,
     )
     write_file(
         repo / "QCLAIMS.md",
-        "# QCLAIMS — project-math\n<!-- Qdinger-1:claims -->\n\n"
+        "# QCLAIMS — project-math\n<!-- QMath-1:claims -->\n\n"
         "| id | claim | status | date | source | notes |\n"
         "|---|---|---|---|---|---|\n"
         "| C-01 | baseline claim | invented | %s | — | |\n" % today,
     )
     invalid = qp(("check",), repo)
     check(
-        "qdinger fails invalid registry with exit 1",
+        "qmath fails invalid registry with exit 1",
         invalid.returncode == 1
         and "FAIL" in invalid.stdout
         and "QCLAIMS.md" in invalid.stdout,
@@ -2820,14 +2820,14 @@ def test_init_qmath():
     )
     write_file(
         repo / "QSTATE.md",
-        "# QSTATE — project-math\n<!-- Qdinger-1:state -->\n\n"
+        "# QSTATE — project-math\n<!-- QMath-1:state -->\n\n"
         "| what | value | date | source | configuration |\n"
         "|---|---|---|---|---|\n"
         "| throughput | 42 ms | %s | cmd:run | cfg |\n" % today,
     )
     write_file(
         repo / "QCLAIMS.md",
-        "# QCLAIMS — project-math\n<!-- Qdinger-1:claims -->\n\n"
+        "# QCLAIMS — project-math\n<!-- QMath-1:claims -->\n\n"
         "| id | claim | status | date | source | notes |\n"
         "|---|---|---|---|---|---|\n"
         "| C-01 | measured claim | numerical-evidence | %s | P-01; QSTATE.md:6 | |\n"
@@ -2835,7 +2835,7 @@ def test_init_qmath():
     )
     write_file(
         repo / "QPROBES.md",
-        "# QPROBES — project-math\n<!-- Qdinger-1:probes -->\n\n"
+        "# QPROBES — project-math\n<!-- QMath-1:probes -->\n\n"
         "| id | question | claim | gate | kill | budget | status | outcome |\n"
         "|---|---|---|---|---|---|---|---|\n"
         "| P-01 | does it hold? | C-01 | gate: x | kill: y | budget: 1 run | passed | QSTATE.md:6 |\n",
@@ -2843,7 +2843,7 @@ def test_init_qmath():
     numeric = qp(("check",), repo)
     staged_numeric = qp(("check", "--staged"), repo)
     check(
-        "qdinger passes numerical-evidence and state pointer fixture",
+        "qmath passes numerical-evidence and state pointer fixture",
         numeric.returncode == 0
         and staged_numeric.returncode == 0
         and "memory consistent" in numeric.stdout
@@ -2852,14 +2852,14 @@ def test_init_qmath():
     )
     write_file(
         repo / "QSTATE.md",
-        "# QSTATE — project-math\n<!-- Qdinger-1:state -->\n\n"
+        "# QSTATE — project-math\n<!-- QMath-1:state -->\n\n"
         "| what | value | date | source | configuration |\n"
         "|---|---|---|---|---|\n"
         "| throughput | 42 ms | not-a-date | cmd:run | cfg |\n",
     )
     bad_state = qp(("check",), repo)
     check(
-        "qdinger fails invalid state pointer row with exit 1",
+        "qmath fails invalid state pointer row with exit 1",
         bad_state.returncode == 1 and "FAIL" in bad_state.stdout,
         bad_state.stdout + bad_state.stderr,
     )
@@ -3080,7 +3080,7 @@ def test_add_extensions():
     check(
         "add qmeasure refused on qmath with out-of-scope message",
         refused_measure.returncode == 2
-        and "requires a QBoy-1 or QMan-1 core; Qdinger-1 is out of scope"
+        and "requires a QDev-1 or QHPC-1 core; QMath-1 is out of scope"
         in (refused_measure.stdout + refused_measure.stderr)
         and not (math_repo / "QMEASURE.json").exists()
         and "measure" not in math_mapping.get("paths", {})
@@ -3219,7 +3219,7 @@ def test_qmeasure_check():
         absent.stdout + absent.stderr,
     )
     head = (
-        "# QSTATE — project-qmeasure\n<!-- QBoy-1:state -->\n\n"
+        "# QSTATE — project-qmeasure\n<!-- QDev-1:state -->\n\n"
         "| what | value | date | source | configuration |\n"
         "|---|---|---|---|---|\n"
     )
