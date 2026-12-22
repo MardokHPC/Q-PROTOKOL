@@ -972,9 +972,9 @@ def render_social(path, posters_dir=None):
 
     # Three family cards with sigla + name, accent colours and cut corners.
     families = [
-        ("01", "QDev", "general software", "QBoy + MrNavigator", CYAN),
-        ("02", "QHPC", "GPU / HPC software", "QMan + MrContract", PURPLE),
-        ("03", "QMath", "mathematical and theoretical research", "Qdinger + OpenAimer", GREEN),
+        ("01", "QDev", "general software", "/qdev", CYAN),
+        ("02", "QHPC", "GPU / HPC software", "/qhpc", PURPLE),
+        ("03", "QMath", "mathematical and theoretical research", "/qmath", GREEN),
     ]
     gap = 22
     card_w = (W - 2 * margin - 2 * gap) // 3

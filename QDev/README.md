@@ -2,7 +2,7 @@
 
 ## Who it is for / when not
 
-For general software repositories maintained with AI agents: one memory core (QBoy), a written contract before code, and a local working layer with a commit gate. The layer is private to one clone or worktree, is excluded from git, and is not repo memory or a guarantee for collaborators.
+For general software repositories maintained with AI agents: one memory core (QDev), a written contract before code, and a local working layer with a commit gate. The layer is private to one clone or worktree, is excluded from git, and is not repo memory or a guarantee for collaborators.
 When not: GPU / HPC repositories use [QHPC](../QHPC/README.md); mathematical and theoretical research repositories use [QMath](../QMath/README.md).
 
 ## Start here
@@ -41,7 +41,7 @@ is ignored through the git exclude block: never force-add Q-prefixed protocol fi
 
 ## What comes back
 
-`QDEVhandoff.md` (the contract written by MrNavigator) and its report of at most 10 lines with the contract path and the 2-3 heaviest decisions. The local Q layer created by `qp init qdev` (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, plus `QVERSION` only when the project has no tracked `VERSION`; never tracked) is already in the clone; `QSTATE.md` is not created by init and appears with the first measured number. After your go the main session runs `qp verify`; commits are normal project commits when there is something to commit, never a protocol commit.
+`QDEVhandoff.md` (the QDev family handoff) and its report of at most 10 lines with the contract path and the 2-3 heaviest decisions. The local Q layer created by `qp init qdev` (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, plus `QVERSION` only when the project has no tracked `VERSION`; never tracked) is already in the clone; `QSTATE.md` is not created by init and appears with the first measured number. After your go the main session runs `qp verify`; commits are normal project commits when there is something to commit, never a protocol commit.
 
 ## Entry ritual
 

@@ -97,7 +97,7 @@ In a terminal, `qp init` with no family (or `qp init --interactive`) first shows
 It accepts `1`-`3`, a family name, or `x` / `quit` / `exit` to cancel. Then it shows the compatible sub-protocols, numbered in the order shown for that family:
 
 - QDev and QHPC: `1 qdebug`, `2 qmeasure`, `3 qbench`.
-- QMath: `1 qdebug`, `2 qbench`. QMeasure is not listed because it is not compatible with QMath (Qdinger validates its own `QSTATE.md` rows); the menu prints a note saying so, and `qp add qmeasure` is refused with exit 2. Thus for QMath `2` means `qbench`.
+- QMath: `1 qdebug`, `2 qbench`. QMeasure is not listed because it is not compatible with QMath (QMath validates its own `QSTATE.md` rows); the menu prints a note saying so, and `qp add qmeasure` is refused with exit 2. Thus for QMath `2` means `qbench`.
 
 The sub-protocol menu accepts comma- or space-separated lists of numbers or extension names (for example `1,3`), `q` (also `a`, `all`) to install all compatible extensions, `0` (also `n`, `none`, `-`) for none, and `x` (also `quit`, `exit`) to cancel. Duplicates are ignored and extensions are installed in menu order. When re-running `qp init --interactive` on an existing layer, already installed extensions are marked `[installed]`; choosing them again is skipped. An existing layer shows `qp init: layer already installed — family ...` and the `qp uninstall --force` hint for changing family.
 

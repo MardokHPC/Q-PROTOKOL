@@ -1,6 +1,6 @@
 # QDebug
 
-Defect-cycle extension for repositories that already have a core (`QBoy` in QDev, `QMan` in QHPC or `Qdinger` in QMath). One local registry (`QBUGS.md`), one rule, one deterministic check executed by `qp`.
+Defect-cycle extension for repositories that already have a core (QDev, QHPC or QMath). One local registry (`QBUGS.md`), one rule, one deterministic check executed by `qp`.
 
 ## What it does
 
@@ -14,7 +14,7 @@ The check validates the registry schema and that required pointers resolve; in `
 
 ## Compatibility
 
-Works with all three cores: QDev (`QBoy`), QHPC (`QMan`) and QMath (`Qdinger`).
+Works with all three cores: QDev, QHPC and QMath.
 
 ## Install and check
 
