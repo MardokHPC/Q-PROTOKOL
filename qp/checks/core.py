@@ -1,4 +1,4 @@
-"""Shared core declaration check for QBoy-1 (qdev) and QMan-1 (qhpc)."""
+"""Shared core declaration check for QDev-1 (qdev) and QHPC-1 (qhpc)."""
 
 from __future__ import annotations
 

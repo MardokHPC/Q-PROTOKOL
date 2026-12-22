@@ -88,9 +88,9 @@ Behavior:
 In a terminal, `qp init` with no family (or `qp init --interactive`) first shows the family menu:
 
 ```text
-  1  qdev  general software repositories (QBoy + MrNavigator)
-  2  qhpc  GPU / HPC repositories (QMan + MrContract)
-  3  qmath mathematical and theoretical research repositories (Qdinger + OpenAimer)
+  1  qdev  general software repositories
+  2  qhpc  GPU / HPC repositories
+  3  qmath mathematical and theoretical research repositories
   x  cancel
 ```
 
@@ -110,7 +110,7 @@ qp add extension [--dry-run]
 Adds a protocol extension to the existing core layer: `qdebug`, `qmeasure` or `qbench`.
 
 - Unknown extension or unknown repository exits 2.
-- Requires an installed core layer; QMeasure requires QDev or QHPC and is refused on QMath with exit 2 (`requires a QBoy-1 or QMan-1 core; Qdinger-1 is out of scope`).
+- Requires an installed core layer; QMeasure requires QDev or QHPC and is refused on QMath with exit 2 (`requires a QDev-1 or QHPC-1 core; QMath-1 is out of scope`).
 - Resolves free `Q`-prefixed names, updates the mapping, exclude block and mirror, and prints what it created or skipped.
 - `--dry-run` prints `would create`, `would keep` and `would write` without writing.
 - Already installed with nothing to change prints `already installed; skipped` and exits 0.

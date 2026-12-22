@@ -28,7 +28,7 @@ Then, in the project folder, type this command in your agent (OpenCode, Claude C
 `qp prompt qmath` prints the full prompt; paste it into your agent when the command is not installed:
 
 ```text
-Read the QMath family spec at <Q-PROTOKOL>/QMath/OpenAimer/OpenAimer.md (read-only; ask me for its
+Read the QMath family spec at <Q-PROTOKOL>/QMath/contract/contract.md (read-only; ask me for its
 path if you cannot find it) and follow its method for this project (folder: <folder>): <2-3 sentences:
 the question, or the state of an existing research repository>. Write ONLY QMATHhandoff.md in the
 project folder (no git writes, no commit, no code); stop and report in <=10 lines the contract path

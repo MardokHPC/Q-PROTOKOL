@@ -155,7 +155,7 @@ reproduces it. **No number without an artifact.**
   is installed once per user/machine; the project carries no copy of the protocol scripts.
   `QAGENTS.md` is not auto-read: the startup prompt runs `qp verify` and opens `QAGENTS.md`.
 - **Contract flow:** new project: `git init -b main` with local identity, then `qp init qdev`;
-  existing clone: `qp init qdev` only. The contract prompt sends MrNavigator to write only
+  existing clone: `qp init qdev` only. The contract prompt sends QDev to write only
   `QDEVhandoff.md` and stop; after the user's explicit go the main session runs `qp verify` (and
   `qp init qdev` only if the layer is missing). M0 makes no commit of its own: commits are normal
   project commits, through the pre-commit hook, when there is something to commit.

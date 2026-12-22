@@ -7,16 +7,16 @@ import sys
 from .. import layer
 from .. import names
 from . import qbench
-from . import qboy
+from . import qdev
 from . import qdebug
-from . import qdinger
-from . import qman
+from . import qmath
+from . import qhpc
 from . import qmeasure
 
 CORE_CHECKS = {
-    "qdev": qboy.check,
-    "qhpc": qman.check,
-    "qmath": qdinger.check,
+    "qdev": qdev.check,
+    "qhpc": qhpc.check,
+    "qmath": qmath.check,
 }
 
 EXTENSION_CHECKS = {

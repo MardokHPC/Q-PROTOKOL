@@ -28,9 +28,9 @@ FOLDER_TOKEN = "<folder>"
 IDEA_PLACEHOLDER = re.compile(r"<2-3 sentences:[^>]*>")
 WORKING_DIR_PHRASE = "the current session working directory"
 FAMILY_COMMANDS = (
-    ("qdev", "QDev contract prompt (MrNavigator)"),
-    ("qhpc", "QHPC contract prompt (MrContract)"),
-    ("qmath", "QMath contract prompt (OpenAimer)"),
+    ("qdev", "QDev contract prompt"),
+    ("qhpc", "QHPC contract prompt"),
+    ("qmath", "QMath contract prompt"),
 )
 
 AUTO_RULE_BEGIN = "<!-- qp:auto-discovery:begin -->"

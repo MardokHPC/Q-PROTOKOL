@@ -104,9 +104,9 @@ def _require_repo(parser, command):
 
 
 FAMILY_LABELS = (
-    ("1", "qdev", "general software repositories (QBoy + MrNavigator)"),
-    ("2", "qhpc", "GPU / HPC repositories (QMan + MrContract)"),
-    ("3", "qmath", "mathematical and theoretical research repositories (Qdinger + OpenAimer)"),
+    ("1", "qdev", "general software repositories"),
+    ("2", "qhpc", "GPU / HPC repositories"),
+    ("3", "qmath", "mathematical and theoretical research repositories"),
 )
 
 EXTENSION_LABELS = {
@@ -165,7 +165,7 @@ def _choose_extensions(family, installed):
     print()
     print("%s — install sub-protocols (optional):" % family)
     if family == "qmath":
-        print("  (QMeasure is not available for QMath: Qdinger validates its own QSTATE.md rows)")
+        print("  (QMeasure is not available for QMath: the core validates its own QSTATE.md rows)")
     for index, ext in enumerate(available, 1):
         suffix = " [installed]" if ext in installed else ""
         print("  %d  %-8s %s%s" % (index, ext, EXTENSION_LABELS.get(ext, ""), suffix))

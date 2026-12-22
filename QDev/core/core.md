@@ -1,10 +1,10 @@
-# QBoy — the local memory protocol of a software repository
+# QDev — the local memory protocol of a software repository
 
-> **QBoy-1 · 18/12/2026.** Five rules, one local layer, one check.
+> **QDev-1 · 18/12/2026.** Five rules, one local layer, one check.
 > The protocol engine is `qp`, installed once per user; in each clone `qp init qdev` creates a
 > local layer of Q-prefixed files in the working tree, excluded from git and never tracked.
-> It depends on no other document: a project can use QBoy alone, beside an initial contract
-> (`QDEVhandoff.md`), or on a repository that has already started. QBoy names and changes nothing
+> It depends on no other document: a project can use QDev alone, beside an initial contract
+> (`QDEVhandoff.md`), or on a repository that has already started. QDev names and changes nothing
 > that is not its own and never commits.
 
 ## The five rules
@@ -32,7 +32,7 @@ never tracked.
 | `QAGENTS.md` (or the name in `"agents"`) | routing, session protocol, invariants, traps | almost never: it is the operating contract |
 | `QDEVhandoff.md` (if it exists) | **direction, decisions, project standards** | when a decision changes: it is updated, and §0 says what changed |
 | `QHANDOFF.md` (the `"live_state"`) | live state: version, done, open, next 3 moves | **at every end of session, overwritten** |
-| `QPROJECT.json` | machine state: protocol version `QBoy-1`, version, branch, release commit, tag, manifest, agents, live state | at every release |
+| `QPROJECT.json` | machine state: protocol version `QDev-1`, version, branch, release commit, tag, manifest, agents, live state | at every release |
 | `QSTATE.md` | measured numbers | when a number is born to defend |
 | `QVERSION` | the declared version, only when the project has no tracked `VERSION` | when the version is set; a project `VERSION` is never touched |
 | `history/YYYY-MM.md` | chronology (project-owned, not part of the layer) | appended, never rewritten |
@@ -54,8 +54,8 @@ layer is kept in `<gitdir>/qprotocol/layer/`; `qp restore` restores the layer af
 `git clean` (warning: `git clean -fdx`/`-fX` deletes ignored files).
 
 **`QDEVhandoff.md` is gold.** If it exists, it is the first project document to read after
-`qp verify`: it says what we build, with which conventions and in what order. QBoy does not
-duplicate it and does not write it — the contract author (MrNavigator) writes only that single file
+`qp verify`: it says what we build, with which conventions and in what order. QDev does not
+duplicate it and does not write it — the contract author (QDev) writes only that single file
 and never runs git — but it is the first pointer in the routing and in the session protocol. On
 contradiction it wins on decisions; numbers stay with `QSTATE.md`; `QAGENTS.md` wins on routing.
 `QAGENTS.md` is local; agents read it automatically when the global Q-PROTOKOL auto-discovery rule is
@@ -101,7 +101,7 @@ qp init qdev [--name <project>] [--dry-run]
   `qp uninstall` restores the previous local value (or unsets it) when the last layer leaves;
 - **worktrees**: hook and `core.hooksPath` are common to the repository; layer, mapping and mirror
   are per worktree.
-- **contract flow**: the contract prompt sends MrNavigator to read the spec and write only
+- **contract flow**: the contract prompt sends QDev to read the spec and write only
   `QDEVhandoff.md`, then stop with a report of at most 10 lines. After the user's explicit go the
   main session runs `qp verify` (and `qp init qdev` only if the layer is missing); M0 makes no
   commit of its own and the first normal project commit, when there is something to commit, goes
@@ -135,20 +135,20 @@ qp init qdev [--name <project>] [--dry-run]
 
 | scenario | what changes |
 |---|---|
-| **QBoy alone** | `qp init qdev` creates the local layer; `QAGENTS.md` also holds the invariants. It is the default: nothing else is needed |
-| **QBoy + an initial contract** | `QDEVhandoff.md` is gold and lives in the local layer: `QAGENTS.md` points to it in one line and does not copy it. The only possible overlap is the invariants: whoever owns them writes them. The decision belongs to the project, not the protocol |
+| **QDev alone** | `qp init qdev` creates the local layer; `QAGENTS.md` also holds the invariants. It is the default: nothing else is needed |
+| **QDev + an initial contract** | `QDEVhandoff.md` is gold and lives in the local layer: `QAGENTS.md` points to it in one line and does not copy it. The only possible overlap is the invariants: whoever owns them writes them. The decision belongs to the project, not the protocol |
 | **already-started project** | `qp init qdev` only adds the local Q-prefixed layer: the project's own `AGENTS.md`, `PROJECT.json`, `HANDOFF.md`, `VERSION`, docs and code are not renamed or touched. `--dry-run` shows what would be created |
 
 ## Extensions (`qp add`)
 
-QBoy is the single memory core of a repository; specialist protocols are extensions, never a
+QDev is the single memory core of a repository; specialist protocols are extensions, never a
 second core. After the core:
 
 ```bash
 qp add qdebug|qmeasure|qbench [--dry-run]
 ```
 
-Compatibility: QDebug on all cores; QMeasure on QBoy and QMan only (refused on QMath, exit 2);
+Compatibility: QDebug on all cores; QMeasure on QDev and QHPC only (refused on QMath, exit 2);
 QBench on all cores. Extension files are local Q-prefixed layer files under the same exclude block
 and mirror (QDebug `QBUGS.md`, QMeasure `QMEASURE.json` validating the rows of `QSTATE.md` when it
 exists, QBench `Qbench/qbench.json` and `Qbench/<id>/{baseline,candidate,comparison}.json`).
@@ -165,8 +165,8 @@ An extension:
 
 ## Maintenance
 
-- The protocol has a **version** (`QBoy-1`) and projects declare it in `QPROJECT.json`
-  (`"protocol": "QBoy-1"`): an unknown protocol version is refused with exit 2.
+- The protocol has a **version** (`QDev-1`) and projects declare it in `QPROJECT.json`
+  (`"protocol": "QDev-1"`): an unknown protocol version is refused with exit 2.
 - **No script is copied into the project.** The engine is `qp`, installed once per user/machine:
   a fix reaches every project with the next `qp` installation; project differences are declared in
   `QPROJECT.json` and the other Q files, never by editing a copy.
@@ -174,7 +174,7 @@ An extension:
   worktrees and touches no project.
 - If the method changes, change it here and bump the protocol version. No exceptions are appended.
 
-## What QBoy is not
+## What QDev is not
 
 - It is not a project contract and it does not say what to build.
 - It is not a repository memory: the layer is local to each clone or worktree, never tracked or

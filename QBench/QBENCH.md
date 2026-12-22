@@ -1,8 +1,8 @@
 # QBench — comparable local benchmark artifacts and local gate
 
 > **QBench-1 · 17/12/2026.** One local declaration, local reports, one built-in check.
-> QBench is an extension of the local `qp` layer: it is added after a core (`QBoy-1`, `QMan-1` or
-> `Qdinger-1`) with `qp add qbench` and owns only its own local files under the resolved QBench
+> QBench is an extension of the local `qp` layer: it is added after a core (`QDev-1`, `QHPC-1` or
+> `QMath-1`) with `qp add qbench` and owns only its own local files under the resolved QBench
 > directory (default `Qbench/qbench.json` and `Qbench/<id>/baseline.json`,
 > `Qbench/<id>/candidate.json`, `Qbench/<id>/comparison.json`). It never duplicates or writes core
 > files (`QAGENTS.md`, `QHANDOFF.md`, `QPROJECT.json`, `QSTATE.md`), and its check is built into
@@ -153,8 +153,8 @@ QBench is added to an existing local layer, after the core:
 qp add qbench [--dry-run]
 ```
 
-Prerequisites: the clone has a core layer installed with `qp init qdev|qhpc|qmath` (`QBoy-1`,
-`QMan-1` or `Qdinger-1`; all three cores are supported). A folder without a core layer or with an
+Prerequisites: the clone has a core layer installed with `qp init qdev|qhpc|qmath` (`QDev-1`,
+`QHPC-1` or `QMath-1`; all three cores are supported). A folder without a core layer or with an
 unsupported protocol is refused with exit `2` and nothing is written.
 
 - **local only**: `qp add` writes only QBench's local declaration, default `Qbench/qbench.json`,
@@ -191,7 +191,7 @@ the core and every installed extension.
    stale/inconsistent comparison blocks the commit with exit `1`, a non-comparable or unconfigured
    comparison blocks it with exit `2`.
 4. Update the numbers in `QSTATE.md` only through the core's provenance rules (QMeasure on QDev
-   and QHPC; Qdinger's own validation on QMath); QBench does not touch `QSTATE.md`.
+   and QHPC; QMath validates its own); QBench does not touch `QSTATE.md`.
 
 The pre-commit hook validates local artifacts and configuration only. It never runs a heavy
 benchmark; the runner that produces reports stays outside the hook path.

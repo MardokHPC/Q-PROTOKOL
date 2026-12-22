@@ -1,4 +1,4 @@
-"""QMan-1 (QHPC) state check for the local layer."""
+"""QHPC-1 state check for the local layer."""
 
 from __future__ import annotations
 

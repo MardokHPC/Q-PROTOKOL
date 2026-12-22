@@ -28,7 +28,7 @@ Then, in the project folder, type this command in your agent (OpenCode, Claude C
 `qp prompt qhpc` prints the full prompt; paste it into your agent when the command is not installed:
 
 ```text
-Read the QHPC family spec at <Q-PROTOKOL>/QHPC/MrContract/MrContract.md (read-only; ask me for its
+Read the QHPC family spec at <Q-PROTOKOL>/QHPC/contract/contract.md (read-only; ask me for its
 path if you cannot find it) and follow its method for this project (folder: <folder>): <2-3 sentences:
 the idea, or the state of an existing repository>. Write ONLY QHPChandoff.md in the project folder
 (no git writes, no commit, no code); stop and report in <=10 lines the contract path and the 2-3

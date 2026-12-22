@@ -1,4 +1,4 @@
-"""Qdinger-1 (QMath) state and registry check for the local layer."""
+"""QMath-1 state and registry check for the local layer."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from .. import layer
 from .. import names
 from . import common
 
-PROTOCOL = "Qdinger-1"
+PROTOCOL = "QMath-1"
 HEADER_CLAIMS = ["id", "claim", "status", "date", "source", "notes"]
 HEADER_NEGATIVES = ["id", "what died", "evidence", "why it died", "date"]
 HEADER_PROBES = ["id", "question", "claim", "gate", "kill", "budget", "status", "outcome"]
@@ -99,7 +99,7 @@ def check(repo, staged=False, out=None, refresh=True):
     protocol = mapping.get("protocol")
     if family != "qmath" or protocol != names.PROTOCOL_QMATH:
         return config_error(
-            "unsupported protocol/family (%r, %r); expected qmath/Qdinger-1"
+            "unsupported protocol/family (%r, %r); expected qmath/QMath-1"
             % (family, protocol)
         )
     for key in ("agents", "project", "live_state", "claims", "negatives", "probes"):

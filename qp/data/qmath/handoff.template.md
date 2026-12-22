@@ -1,5 +1,5 @@
 # QHANDOFF — {{PROJECT}}
-<!-- Qdinger-1:live_state -->
+<!-- QMath-1:live_state -->
 
 > One page, **overwritten** at every end of session. It is not a diary: chronology goes to `history/`,
 > numbers to `{{STATE}}`, claims to `{{CLAIMS}}`, negatives to `{{NEGATIVES}}`, direction to

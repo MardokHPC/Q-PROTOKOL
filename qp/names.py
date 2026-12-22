@@ -6,9 +6,9 @@ import json
 import re
 from pathlib import Path
 
-PROTOCOL_QDEV = "QBoy-1"
-PROTOCOL_QHPC = "QMan-1"
-PROTOCOL_QMATH = "Qdinger-1"
+PROTOCOL_QDEV = "QDev-1"
+PROTOCOL_QHPC = "QHPC-1"
+PROTOCOL_QMATH = "QMath-1"
 
 FAMILY_PROTOCOLS = {
     "qdev": PROTOCOL_QDEV,
@@ -157,7 +157,7 @@ def marker_for(logical, protocol):
     if logical == "bugs":
         return "<!-- QDebug-1 -->"
     if logical in ("claims", "negatives", "probes"):
-        return "<!-- Qdinger-1:%s -->" % logical
+        return "<!-- QMath-1:%s -->" % logical
     if logical in ("agents", "live_state", "contract", "state"):
         return "<!-- %s:%s -->" % (protocol, logical)
     return None

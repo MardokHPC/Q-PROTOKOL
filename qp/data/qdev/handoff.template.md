@@ -1,5 +1,5 @@
 # QHANDOFF — {{PROJECT}}
-<!-- QBoy-1:live_state -->
+<!-- QDev-1:live_state -->
 
 > One page, **overwritten** every session. It is not a diary: chronology goes to `history/`,
 > decisions to the contract (if one exists), numbers to `{{STATE}}`, direction to the contract.

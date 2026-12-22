@@ -163,7 +163,7 @@ reproduces it. **No number without an artifact.**
   mapping; a file at an already-mapped destination that is not protocol-owned is refused (exit 2)
   rather than overwritten. Project files
   are never renamed, and a tracked legacy protocol installation is refused and not migrated. The
-  contract prompt sends MrContract to write only `QHPChandoff.md` and stop; after the user's
+  contract prompt sends QHPC to write only `QHPChandoff.md` and stop; after the user's
   explicit go the main session runs `qp verify` (and `qp init qhpc` only if the layer is missing).
   M0 makes no commit of its own: commits are normal project commits, through the pre-commit hook,
   when there is something to commit.
@@ -171,7 +171,7 @@ reproduces it. **No number without an artifact.**
   without it (prior `core.hooksPath` value and scope, or the default `<common>/hooks` directory) as
   the delegate, and writes proxy wrappers for every standard client hook. Each wrapper runs the
   delegate hook with the original args and cwd and keeps its exit status. Only `pre-commit` adds the
-  QMan step after the delegate succeeds: `qp hook pre-commit`. If another tool overwrites
+  QHPC step after the delegate succeeds: `qp hook pre-commit`. If another tool overwrites
   `core.hooksPath` later, `qp verify` reports the failure and `qp init qhpc` re-chains; `qp uninstall`
   restores the previous local `core.hooksPath` value (or unsets it) when the last installed
   worktree leaves.
@@ -180,7 +180,7 @@ reproduces it. **No number without an artifact.**
   `QSTATE.md` on numbers, `QAGENTS.md` on routing.
 - **Pre-commit gate**: with the layer present in the current worktree, the chained `pre-commit`
   wrapper runs `qp hook pre-commit`, which runs `qp check --staged` after the delegate hook succeeds
-  (delegate non-zero: its status is returned and the QMan step is skipped; absent layer: notice,
+  (delegate non-zero: its status is returned and the QHPC step is skipped; absent layer: notice,
   exit 0; missing or broken `qp`: message, exit 1). `qp check --staged` reads local declarations from
   the working tree and project facts from the index, runs the core check and every installed
   extension check, and fails the leak guard (exit 1) if any resolved layer path is staged or
@@ -198,7 +198,7 @@ reproduces it. **No number without an artifact.**
   worktree's layer and mapping (confirmation required; `--force` without a TTY); shared exclude
   entries and the hook chain are removed only when no installed worktree remains.
 - **Extensions**: `qp add qdebug|qmeasure|qbench` adds extension files and their check to the
-  engine: QDebug on all three cores, QMeasure on `QBoy-1` and `QMan-1` only (refused on `Qdinger-1`,
+  engine: QDebug on all three cores, QMeasure on `QDev-1` and `QHPC-1` only (refused on `QMath-1`,
   exit 2), QBench on all three cores. No extension script is copied into the repository.
 
 ## Machine
