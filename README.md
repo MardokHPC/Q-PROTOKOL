@@ -80,11 +80,11 @@ CI runs the same command on Linux, Windows and macOS, plus the declared minimum 
 
 ## The doors
 
-| Type of repository | Family: core + contract author | Q contract file | Start here |
+| Type of repository | Family | Q contract file | Start here |
 |---|---|---|---|
-| general software | QDev: QBoy + MrNavigator | `QDEVhandoff.md` | [QDev/README.md](QDev/README.md) |
-| GPU / HPC software | QHPC: QMan + MrContract | `QHPChandoff.md` | [QHPC/README.md](QHPC/README.md) |
-| mathematical and theoretical research | QMath: Qdinger + OpenAimer | `QMATHhandoff.md` | [QMath/README.md](QMath/README.md) |
+| general software | QDev | `QDEVhandoff.md` | [QDev/README.md](QDev/README.md) |
+| GPU / HPC software | QHPC | `QHPChandoff.md` | [QHPC/README.md](QHPC/README.md) |
+| mathematical and theoretical research | QMath | `QMATHhandoff.md` | [QMath/README.md](QMath/README.md) |
 
 Each family README is its front door: install `qp`, run `qp init <family>` in the clone, then type `/qdev`, `/qhpc` or `/qmath` with 2-3 sentences in your agent (the installer writes the user-scope commands), or paste the prompt printed by `qp prompt <family>`. Pick one family per repository; one memory core per layer. More families to come.
 
@@ -98,7 +98,7 @@ Installed only after a core exists, on request with `qp add qdebug|qmeasure|qben
 | [QMeasure](QMeasure/README.md) | measurement provenance | `QMEASURE.json` | QDev, QHPC (not QMath) |
 | [QBench](QBench/README.md) | local benchmark declaration and coherence check | `Qbench/qbench.json`, `Qbench/<id>/` | QDev, QHPC, QMath |
 
-`qp` enforces compatibility; QMeasure is refused on QMath because Qdinger validates its own `QSTATE.md` rows. Every installed extension check runs in `qp check`.
+`qp` enforces compatibility; QMeasure is refused on QMath because QMath validates its own `QSTATE.md` rows. Every installed extension check runs in `qp check`.
 
 ## Auto-discovery and manual entry
 
@@ -138,7 +138,7 @@ The contract author writes the family contract and stops. After your go the main
 - `--no-verify` is always on the table. I put a gun in your hand, you pull the trigger. If you bypass the hook, it's your mess and nobody logs it.
 - Another tool hijacks `core.hooksPath`? `qp verify` calls it out. Run `qp init <family>` again to re-chain the hook and take back control.
 - One core per layer, period. Try to install a second family on top and `qp init` will slam the door until you wipe the first one.
-- QMeasure doesn't touch QMath. Qdinger already polices its own `QSTATE.md` rows—no redundant middlemen.
+- QMeasure doesn't touch QMath. QMath already polices its own `QSTATE.md` rows—no redundant middlemen.
 - Want to switch families? Burn the old one down first. Run `qp uninstall --force`, then `qp init <new family>`.
 - `qp uninstall` won't touch a handoff contract without the protocol marker. If I didn't stamp it, I'm not killing it.
 - The self-test drags on for ~2 minutes on Windows. Grab a drink while it runs.

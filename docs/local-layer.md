@@ -92,7 +92,7 @@ The same installer also generates the family contract commands `/qdev`, `/qhpc` 
 - `git commit --no-verify` bypasses the hook; bypassing is a local choice and is not recorded.
 - If another tool overwrites `core.hooksPath`, `qp verify` fails; rerun `qp init <family>`.
 - One memory core per layer: a different family is refused until the layer is removed.
-- QMeasure is not compatible with QMath; Qdinger validates its own `QSTATE.md` rows.
+- QMeasure is not compatible with QMath; QMath validates its own `QSTATE.md` rows.
 - To change family, run `qp uninstall --force`, then `qp init <new family>`.
 - `qp uninstall` does not remove a handoff contract that lacks the protocol marker; it reports it as kept.
 - The hook blocks commits on a failed staged check, but it cannot prevent a local user from bypassing it or from deleting the layer.

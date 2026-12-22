@@ -2,7 +2,7 @@
 
 ## Who it is for / when not
 
-For mathematical and theoretical research repositories maintained with AI agents: one memory core (Qdinger), a written contract before code, and a local working layer with a commit gate. Qdinger (memory core) comes first; OpenAimer writes the contract after it. The layer is private to one clone or worktree, is excluded from git, and is not repo memory or a guarantee for collaborators.
+For mathematical and theoretical research repositories maintained with AI agents: one memory core (QMath), a written contract before code, and a local working layer with a commit gate. QMath (memory core) comes first; the QMath family handoff is written after it. The layer is private to one clone or worktree, is excluded from git, and is not repo memory or a guarantee for collaborators.
 When not: general software repositories use [QDev](../QDev/README.md); GPU / HPC repositories use [QHPC](../QHPC/README.md).
 
 ## Start here
@@ -17,7 +17,7 @@ qp init qmath
 
 In a terminal, `qp init` with no family shows the menu for the three families and then for the compatible sub-protocols (`q` installs all compatible); `qp init qmath` skips the menu.
 
-`qp init` writes only the local, ignored Q layer (Qdinger) and its hook; it touches no tracked file and makes no commit. Existing hooks and an existing `core.hooksPath` are chained, not disabled: the hooks directory in `<git-common-dir>/qprotocol/hooks` is set by absolute local `core.hooksPath`, proxies the standard hooks to what Git would run without qp, and runs `qp check --staged` after the delegate `pre-commit` succeeds.
+`qp init` writes only the local, ignored Q layer (QMath) and its hook; it touches no tracked file and makes no commit. Existing hooks and an existing `core.hooksPath` are chained, not disabled: the hooks directory in `<git-common-dir>/qprotocol/hooks` is set by absolute local `core.hooksPath`, proxies the standard hooks to what Git would run without qp, and runs `qp check --staged` after the delegate `pre-commit` succeeds.
 
 Then, in the project folder, type this command in your agent (OpenCode, Claude Code, Cursor, Google Antigravity or Grok Build; installed once by `install_qp.py`):
 
@@ -41,7 +41,7 @@ is ignored through the git exclude block: never force-add Q-prefixed protocol fi
 
 ## What comes back
 
-`QMATHhandoff.md` (the contract written by OpenAimer) and its report of at most 10 lines with the contract path and the 2-3 heaviest decisions. The local Q layer created by `qp init qmath` (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`, plus `QVERSION` only when the project has no tracked `VERSION`; never tracked) is already in the clone; `QSTATE.md` is not created by init and appears with the first measured number. After your go the main session runs `qp verify`; commits are normal project commits when there is something to commit, never a protocol commit.
+`QMATHhandoff.md` (the QMath family handoff) and its report of at most 10 lines with the contract path and the 2-3 heaviest decisions. The local Q layer created by `qp init qmath` (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`, plus `QVERSION` only when the project has no tracked `VERSION`; never tracked) is already in the clone; `QSTATE.md` is not created by init and appears with the first measured number. After your go the main session runs `qp verify`; commits are normal project commits when there is something to commit, never a protocol commit.
 
 ## Entry ritual
 
@@ -53,12 +53,12 @@ is ignored through the git exclude block: never force-add Q-prefixed protocol fi
 
 ## Extensions after the core
 
-Install after `qp init qmath` (Qdinger), on request; `qp` enforces compatibility and `--dry-run` shows without writing:
+Install after `qp init qmath` (QMath), on request; `qp` enforces compatibility and `--dry-run` shows without writing:
 
 - [QDebug](../QDebug/README.md) -- defect cycle with the local registry `QBUGS.md`: `qp add qdebug`
 - [QBench](../QBench/README.md) -- local benchmark declaration and coherence check under `Qbench/`: `qp add qbench`
 
-QMeasure is not available for QMath: Qdinger already validates its own `QSTATE.md` rows, so `qp add qmeasure` is refused (exit 2).
+QMeasure is not available for QMath: QMath already validates its own `QSTATE.md` rows, so `qp add qmeasure` is refused (exit 2).
 
 ## Manual commands
 

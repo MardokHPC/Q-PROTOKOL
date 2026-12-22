@@ -1,6 +1,6 @@
 # QBench
 
-Local benchmark declaration and coherence-check extension for repositories that already have a core (`QBoy` in QDev, `QMan` in QHPC or `Qdinger` in QMath). One local declaration (`Qbench/qbench.json`), local reports per benchmark (`Qbench/<id>/baseline.json`, `Qbench/<id>/candidate.json`, `Qbench/<id>/comparison.json`), one deterministic check executed by `qp`.
+Local benchmark declaration and coherence-check extension for repositories that already have a core (QDev, QHPC or QMath). One local declaration (`Qbench/qbench.json`), local reports per benchmark (`Qbench/<id>/baseline.json`, `Qbench/<id>/candidate.json`, `Qbench/<id>/comparison.json`), one deterministic check executed by `qp`.
 
 ## What it does
 
@@ -15,7 +15,7 @@ This is not a shared or tracked gate: nothing is committed, published or shared 
 
 ## Compatibility
 
-Works with all three cores: QDev (`QBoy`), QHPC (`QMan`) and QMath (`Qdinger`).
+Works with all three cores: QDev, QHPC and QMath.
 
 ## Install and check
 

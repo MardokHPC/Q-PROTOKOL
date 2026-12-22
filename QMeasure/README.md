@@ -1,6 +1,6 @@
 # QMeasure
 
-Measurement-provenance extension for repositories that already have a `QBoy` (QDev) or `QMan` (QHPC) core. One strict row schema in `QSTATE.md`, one local configuration file (`QMEASURE.json`), one deterministic check executed by `qp`. Qdinger already validates its own `QSTATE.md` rows, so QMath is out of scope: `qp add qmeasure` is refused there.
+Measurement-provenance extension for repositories that already have a QDev or QHPC core. One strict row schema in `QSTATE.md`, one local configuration file (`QMEASURE.json`), one deterministic check executed by `qp`. QMath already validates its own `QSTATE.md` rows, so QMeasure is out of scope there: `qp add qmeasure` is refused.
 
 ## What it does
 
@@ -17,7 +17,7 @@ Each data row has exactly five non-empty cells: `what` is the measured quantity;
 
 ## Compatibility
 
-Works with QDev (`QBoy`) and QHPC (`QMan`) cores. QMath (`Qdinger`) is refused: Qdinger already validates its own `QSTATE.md` rows, so QMeasure is not available there.
+Works with QDev and QHPC cores. QMath is refused: QMath already validates its own `QSTATE.md` rows, so QMeasure is not available there.
 
 ## Install and check
 

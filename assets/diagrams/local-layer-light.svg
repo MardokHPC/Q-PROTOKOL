@@ -65,21 +65,21 @@
   <rect x="24" y="298" width="293" height="114" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
   <rect x="36" y="314" width="4" height="80" rx="2" fill="#0E7490"/>
   <text x="52" y="326" fill="#0E7490" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700">QDev</text>
-  <text x="52" y="346" fill="#0F172A" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11">QBoy + MrNavigator</text>
+  <text x="52" y="346" fill="#0F172A" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11">/qdev</text>
   <text x="52" y="366" fill="#475569" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="10.5">QDEVhandoff.md</text>
   <text x="52" y="388" fill="#475569" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5">general software</text>
 
   <rect x="333" y="298" width="293" height="114" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
   <rect x="345" y="314" width="4" height="80" rx="2" fill="#6D28D9"/>
   <text x="361" y="326" fill="#6D28D9" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700">QHPC</text>
-  <text x="361" y="346" fill="#0F172A" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11">QMan + MrContract</text>
+  <text x="361" y="346" fill="#0F172A" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11">/qhpc</text>
   <text x="361" y="366" fill="#475569" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="10.5">QHPChandoff.md</text>
   <text x="361" y="388" fill="#475569" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5">GPU / HPC software</text>
 
   <rect x="642" y="298" width="293" height="114" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
   <rect x="654" y="314" width="4" height="80" rx="2" fill="#047857"/>
   <text x="670" y="326" fill="#047857" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="700">QMath</text>
-  <text x="670" y="346" fill="#0F172A" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11">Qdinger + OpenAimer</text>
+  <text x="670" y="346" fill="#0F172A" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11">/qmath</text>
   <text x="670" y="366" fill="#475569" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="10.5">QMATHhandoff.md</text>
   <text x="670" y="388" fill="#475569" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5">mathematical &amp; theoretical research</text>
 </svg>

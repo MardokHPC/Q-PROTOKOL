@@ -2,7 +2,7 @@
 
 ## Who it is for / when not
 
-For GPU / HPC software repositories maintained with AI agents: one memory core (QMan), a written contract before code, and a local working layer with a commit gate. The layer is private to one clone or worktree, is excluded from git, and is not repo memory or a guarantee for collaborators.
+For GPU / HPC software repositories maintained with AI agents: one memory core (QHPC), a written contract before code, and a local working layer with a commit gate. The layer is private to one clone or worktree, is excluded from git, and is not repo memory or a guarantee for collaborators.
 When not: general software repositories use [QDev](../QDev/README.md); mathematical and theoretical research repositories use [QMath](../QMath/README.md).
 
 ## Start here
@@ -41,7 +41,7 @@ is ignored through the git exclude block: never force-add Q-prefixed protocol fi
 
 ## What comes back
 
-`QHPChandoff.md` (the contract written by MrContract) and its report of at most 10 lines with the contract path and the 2-3 heaviest decisions. The local Q layer created by `qp init qhpc` (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, plus `QVERSION` only when the project has no tracked `VERSION`; never tracked) is already in the clone; `QSTATE.md` is not created by init and appears with the first measured number. After your go the main session runs `qp verify`; commits are normal project commits when there is something to commit, never a protocol commit.
+`QHPChandoff.md` (the QHPC family handoff) and its report of at most 10 lines with the contract path and the 2-3 heaviest decisions. The local Q layer created by `qp init qhpc` (`QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`, plus `QVERSION` only when the project has no tracked `VERSION`; never tracked) is already in the clone; `QSTATE.md` is not created by init and appears with the first measured number. After your go the main session runs `qp verify`; commits are normal project commits when there is something to commit, never a protocol commit.
 
 ## Entry ritual
 
