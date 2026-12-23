@@ -191,4 +191,4 @@ Python 3.8+ standard library and git; no network and no third-party dependencies
 
 Docs map: [Commands](docs/commands.md) and [Local layer model](docs/local-layer.md); family landings [QDev](QDev/README.md), [QHPC](QHPC/README.md), [QMath](QMath/README.md); extensions [QDebug](QDebug/README.md), [QMeasure](QMeasure/README.md), [QBench](QBench/README.md).
 
-<img src="assets/badges/python-3-8-plus.svg" alt="Python 3.8+"> <img src="assets/badges/dependencies-0.svg" alt="dependencies 0"> <img src="assets/badges/no-network-in-checks.svg" alt="no network in checks"> <img src="assets/badges/mit.svg" alt="MIT"> <img src="assets/badges/version-0-1-0.svg" alt="version 0.1.0">
+<img src="assets/badges/python-3-8-plus.svg" alt="Python 3.8+"> <img src="assets/badges/dependencies-0.svg" alt="dependencies 0"> <img src="assets/badges/no-network-in-checks.svg" alt="no network in checks"> <img src="assets/badges/mit.svg" alt="MIT"> <img src="assets/badges/version-0-2-0.svg" alt="version 0.2.0">

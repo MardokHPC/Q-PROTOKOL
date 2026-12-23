@@ -41,7 +41,7 @@ The Cursor rule carries `alwaysApply: true` and the Antigravity rule `trigger: a
 
 | Command | Behavior |
 |---|---|
-| `qp --version` | Prints `qp 0.1.0` and exits 0. |
+| `qp --version` | Prints `qp 0.2.0` and exits 0. |
 | `qp --help`, `qp -h` | Prints help and exits 0. |
 | `qp help` | Prints help and exits 0. |
 | `qp` with no command | Prints help to stderr and exits 2. |

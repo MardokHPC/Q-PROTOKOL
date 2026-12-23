@@ -21,6 +21,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 PY = sys.executable
+ENGINE_VERSION = (REPO / "VERSION").read_text(encoding="utf-8").strip()
 HAS_GIT = shutil.which("git") is not None
 HOOK_NAMES = (
     "applypatch-msg",
@@ -282,7 +283,7 @@ def test_cli_basics(outside):
     result = qp(("--version",), outside)
     check(
         "--version prints engine version",
-        result.returncode == 0 and "qp 0.1.0" in result.stdout,
+        result.returncode == 0 and "qp " + ENGINE_VERSION in result.stdout,
         result.stdout + result.stderr,
     )
     result = qp(("--help",), outside)
@@ -1190,7 +1191,7 @@ def test_launcher_mismatch_self_heal():
         and "recorded launcher is" in mismatch.stdout
         and "old-qp" in mismatch.stdout
         and "(qp 0.0.1)" in mismatch.stdout
-        and "current is 0.1.0" in mismatch.stdout
+        and "current is " + ENGINE_VERSION in mismatch.stdout
         and "run: qp init qdev" in mismatch.stdout
         and "qp-path self-healed" in mismatch.stdout,
         mismatch.stdout + mismatch.stderr,
@@ -1860,7 +1861,7 @@ def test_install_and_launchers():
     )
     check(
         "zipapp runs --version",
-        version.returncode == 0 and "qp 0.1.0" in version.stdout,
+        version.returncode == 0 and "qp " + ENGINE_VERSION in version.stdout,
         version.stdout + version.stderr,
     )
     if os.name == "nt":
@@ -1874,7 +1875,7 @@ def test_install_and_launchers():
         )
         check(
             "Windows qp.cmd runs --version",
-            launched.returncode == 0 and "qp 0.1.0" in launched.stdout,
+            launched.returncode == 0 and "qp " + ENGINE_VERSION in launched.stdout,
             launched.stdout + launched.stderr,
         )
         bogus = subprocess.run(
@@ -1915,7 +1916,7 @@ def test_install_and_launchers():
         check(
             "source bin/qp.cmd runs --version",
             source_version.returncode == 0
-            and "qp 0.1.0" in source_version.stdout,
+            and "qp " + ENGINE_VERSION in source_version.stdout,
             source_version.stdout + source_version.stderr,
         )
         source_bogus = subprocess.run(
@@ -1957,7 +1958,7 @@ def test_install_and_launchers():
         )
         check(
             "POSIX qp launcher runs --version",
-            launched.returncode == 0 and "qp 0.1.0" in launched.stdout,
+            launched.returncode == 0 and "qp " + ENGINE_VERSION in launched.stdout,
             launched.stdout + launched.stderr,
         )
     else:
@@ -2288,7 +2289,7 @@ def test_install_and_launchers():
         and built.is_file()
         and built_version is not None
         and built_version.returncode == 0
-        and "qp 0.1.0" in built_version.stdout,
+        and "qp " + ENGINE_VERSION in built_version.stdout,
         build.stdout + build.stderr,
     )
 
