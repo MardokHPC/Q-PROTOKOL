@@ -3690,12 +3690,29 @@ def test_criteria_and_prove():
         combined(warn),
     )
 
+    write_file(repo / "QDEVhandoff.md", "# Contract\nNo block here.\n")
+    write_file(repo / "dirty.txt", "one\n")
+    git(("add", "dirty.txt"), repo)
+    write_file(repo / "dirty.txt", "two\n")
+    dirty_no_block = qp(("prove",), repo)
+    check(
+        "prove without block exits 2 before the dirty-worktree refusal",
+        dirty_no_block.returncode == 2
+        and "no qp-criteria block" in combined(dirty_no_block)
+        and "refused" not in combined(dirty_no_block)
+        and not proofs_path.exists(),
+        combined(dirty_no_block),
+    )
+    git(("rm", "-q", "-f", "dirty.txt"), repo)
+
     write_criteria_contract(
         repo,
         {"version": 1, "criteria": [{"id": "unit", "cmd": [PY, "-c", "pass"]}]},
     )
     bad_cases = [
         ("broken JSON", "{ broken"),
+        ("id trailing newline", {"version": 1, "criteria": [{"id": "unit\n", "cmd": [PY]}]}),
+        ("cmd NUL", {"version": 1, "criteria": [{"id": "unit", "cmd": [PY, "a\x00b"]}]}),
         ("wrong version", {"version": 2, "criteria": [{"id": "unit", "cmd": [PY]}]}),
         ("missing version", {"criteria": [{"id": "unit", "cmd": [PY]}]}),
         ("missing criteria", {"version": 1}),
@@ -3760,7 +3777,12 @@ def test_criteria_and_prove():
         write_criteria_contract(repo, block)
         proved = qp(("prove",), repo)
         gated = qp(("check", "--staged"), repo)
-        if proved.returncode != 2 or gated.returncode != 2:
+        combined_out = combined(proved) + combined(gated)
+        if (
+            proved.returncode != 2
+            or gated.returncode != 2
+            or "Traceback" in combined_out
+        ):
             bad_ok = False
             bad_detail.append(
                 "%s: prove=%s check=%s" % (label, proved.returncode, gated.returncode)
@@ -3954,6 +3976,63 @@ def test_criteria_and_prove():
 # ----------------------------------------------------------------------- scope
 
 
+def test_prove_parser_edges():
+    added_path = False
+    if str(REPO) not in sys.path:
+        sys.path.insert(0, str(REPO))
+        added_path = True
+    try:
+        from qp import prove as qp_prove
+    except Exception as exc:
+        check("parser edge probes import qp.prove", False, str(exc))
+        return
+    finally:
+        if added_path:
+            try:
+                sys.path.remove(str(REPO))
+            except ValueError:
+                pass
+
+    def parse_code(text):
+        try:
+            qp_prove.parse_criteria_text(text)
+            return 0
+        except qp_prove.ProveError as exc:
+            return exc.code
+
+    def argv_code(argv):
+        try:
+            qp_prove.validate_argv(argv, "probe")
+            return 0
+        except qp_prove.ProveError as exc:
+            return exc.code
+
+    exact = qp_prove.compile_scope_pattern("src/a.py")
+    prefix = qp_prove.compile_scope_pattern("src/")
+    newline_block = "```qp-criteria\n{\"version\":1,\"criteria\":[{\"id\":\"unit\\n\",\"cmd\":[\"x\"]}]}\n```\n"
+    nul_block = "```qp-criteria\n{\"version\":1,\"criteria\":[{\"id\":\"unit\",\"cmd\":[\"x\",\"a\\u0000b\"]}]}\n```\n"
+    check(
+        "criteria id rejects a trailing newline",
+        qp_prove.ID_RE.fullmatch("unit") is not None
+        and qp_prove.ID_RE.fullmatch("unit\n") is None
+        and parse_code(newline_block) == 2,
+        "fullmatch=%r" % (qp_prove.ID_RE.fullmatch("unit\n"),),
+    )
+    check(
+        "scope anchors reject a trailing newline on exact paths",
+        exact.match("src/a.py") is not None
+        and exact.match("src/a.py\n") is None
+        and prefix.match("src/a\n") is not None,
+    )
+    check(
+        "cmd with a NUL byte is a configuration error without execution",
+        parse_code(nul_block) == 2
+        and argv_code([PY, "a\x00b"]) == 2
+        and argv_code([]) == 2
+        and argv_code([""]) == 2,
+    )
+
+
 def test_scope_rules_and_gate():
     repo = make_repo("project-scope")
     init_qdev(repo)
@@ -4039,6 +4118,8 @@ def test_scope_rules_and_gate():
     scope_case("question does not match zero chars", ["src/?.py"], "src/ab.py", False)
     scope_case("double star matches nested", ["src/**"], "src/a/b/c.py", True)
     scope_case("double star matches one level", ["src/**"], "src/a.py", True)
+    scope_case("double star matches one intermediate segment", ["src/**/a.py"], "src/sub/a.py", True)
+    scope_case("double star literal requires intermediate segment", ["src/**/a.py"], "src/a.py", False)
     scope_case("case-sensitive comparison", ["src/A.py"], "src/a.py", False)
 
     reset()
@@ -4128,6 +4209,7 @@ def test_prove_freshness_gate_hook():
     )
 
     proved = qp(("prove",), repo)
+    proved_record = read_json(proofs_path).get("records", [{}])[-1]
     after = qp(("check", "--staged"), repo)
     committed = git(("commit", "-q", "-m", "with proof"), repo)
     post = qp(("check", "--staged"), repo)
@@ -4142,12 +4224,29 @@ def test_prove_freshness_gate_hook():
         and "OK nothing staged" in post.stdout,
         after.stdout + combined(committed) + post.stdout,
     )
+    after_commit_record = read_json(proofs_path).get("records", [{}])[-1]
+    after_commit_tree = git(("write-tree",), repo).stdout.strip()
+    recomputed = hashlib.sha256(
+        (
+            after_commit_record.get("criteria_hash", "")
+            + "\n"
+            + after_commit_tree
+        ).encode("utf-8")
+    ).hexdigest()
+    check(
+        "after commit the unchanged index keeps the same proof state",
+        proved_record.get("state") == recomputed
+        and after_commit_record.get("state") == recomputed
+        and post.returncode == 0
+        and "OK nothing staged" in post.stdout,
+        post.stdout + post.stderr,
+    )
 
     write_file(repo / "src/a.py", "v2\n")
     git(("add", "src/a.py"), repo)
     stale = qp(("check", "--staged"), repo)
     check(
-        "staging new content makes the proof stale",
+        "proof goes stale after the next staged change",
         stale.returncode == 1
         and "FAIL no fresh proof for criterion unit" in stale.stdout
         and "stale proof: index tree changed" in stale.stdout,
@@ -4500,6 +4599,7 @@ def main():
         test_extension_lifecycle()
         test_worktree_extensions()
         test_criteria_and_prove()
+        test_prove_parser_edges()
         test_scope_rules_and_gate()
         test_prove_freshness_gate_hook()
         test_report_command()

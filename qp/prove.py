@@ -18,7 +18,7 @@ BLOCK_FENCE = "qp-criteria"
 MAX_RECORDS = 20
 TAIL_BYTES = 4096
 DEFAULT_TIMEOUT = 600
-ID_RE = re.compile(r"^[a-z0-9._-]{1,32}$")
+ID_RE = re.compile(r"[a-z0-9._-]{1,32}")
 ROOT_KEYS = ("version", "scope", "criteria")
 CRITERION_KEYS = ("id", "cmd", "timeout_s")
 
@@ -131,7 +131,7 @@ def compile_scope_pattern(pattern):
     if dir_mode:
         regex = regex + "/.*"
     try:
-        return re.compile("^" + regex + "$")
+        return re.compile("^" + regex + r"\Z", re.DOTALL)
     except re.error as exc:
         raise ProveError("invalid scope pattern %r: %s" % (pattern, exc))
 
@@ -213,7 +213,7 @@ def _validate_config(raw):
             if key not in CRITERION_KEYS:
                 raise ProveError("unknown key %r in %s" % (key, where))
         cid = item.get("id")
-        if not isinstance(cid, str) or not ID_RE.match(cid):
+        if not isinstance(cid, str) or not ID_RE.fullmatch(cid):
             raise ProveError(
                 "invalid id %r in %s (expected [a-z0-9._-]{1,32})"
                 % (cid, where)
@@ -222,17 +222,7 @@ def _validate_config(raw):
             raise ProveError("duplicate criterion id %r" % cid)
         seen.add(cid)
         cmd = item.get("cmd")
-        if not isinstance(cmd, list) or not cmd:
-            raise ProveError(
-                "cmd must be a non-empty list of strings in criterion %r" % cid
-            )
-        for arg in cmd:
-            if not isinstance(arg, str):
-                raise ProveError(
-                    "cmd entries must be strings in criterion %r" % cid
-                )
-        if not cmd[0].strip():
-            raise ProveError("cmd[0] must not be empty in criterion %r" % cid)
+        validate_argv(cmd, "criterion %r" % cid)
         timeout = item.get("timeout_s", DEFAULT_TIMEOUT)
         if isinstance(timeout, bool) or not isinstance(timeout, int):
             raise ProveError(
@@ -261,6 +251,22 @@ def _validate_config(raw):
         "scope_regexes": scope_regexes,
         "criteria": criteria,
     }
+
+
+def validate_argv(argv, where):
+    if not isinstance(argv, list) or not argv:
+        raise ProveError(
+            "cmd must be a non-empty list of strings in %s" % where
+        )
+    for arg in argv:
+        if not isinstance(arg, str):
+            raise ProveError("cmd entries must be strings in %s" % where)
+        if "\x00" in arg:
+            raise ProveError(
+                "cmd entries must not contain NUL bytes in %s" % where
+            )
+    if not argv[0].strip():
+        raise ProveError("cmd[0] must not be empty in %s" % where)
 
 
 def contract_name(mapping):
@@ -426,6 +432,11 @@ def run_command(argv, cwd, timeout_s):
         if isinstance(raw, str):
             raw = raw.encode("utf-8", errors="replace")
         output = raw
+    except ValueError as exc:
+        raise ProveError(
+            "invalid command %r: %s" % (argv[0], exc),
+            2,
+        )
     except OSError as exc:
         exit_code = 127
         output = (
@@ -510,6 +521,14 @@ def run_prove(repo, cmd_args, out=None):
         adhoc = True
 
     cfg = load_criteria(repo, mapping)
+    if adhoc:
+        validate_argv(argv, "ad-hoc command")
+    elif cfg is None:
+        raise ProveError(
+            "no %s block declared in %s"
+            % (BLOCK_FENCE, contract_name(mapping)),
+            2,
+        )
 
     dirty = dirty_worktree_paths(repo, cfg)
     if dirty:
@@ -545,12 +564,6 @@ def run_prove(repo, cmd_args, out=None):
             return 1
         return 0
 
-    if cfg is None:
-        raise ProveError(
-            "no %s block declared in %s"
-            % (BLOCK_FENCE, contract_name(mapping)),
-            2,
-        )
     state, index_tree, criteria_hash = compute_state(repo, cfg)
     started_at = _iso_utc(_now_utc())
     runs = []
