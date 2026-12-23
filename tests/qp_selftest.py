@@ -16,6 +16,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -2004,6 +2005,63 @@ def test_install_and_launchers():
         and opencode_agents.read_text(encoding="utf-8").count("Q-PROTOKOL (auto-discovery)") == 1
         and "up to date" in second.stdout,
         second.stdout + second.stderr,
+    )
+    det_root = BASE / "det-install"
+    det_a = BASE / "det-a.pyz"
+    det_b = BASE / "det-b.pyz"
+    shutil.copytree(
+        str(REPO / "qp"),
+        str(det_root / "qp"),
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+    )
+    shutil.copy2(str(REPO / "install_qp.py"), str(det_root / "install_qp.py"))
+    det_code = (
+        "import os, sys\n"
+        "sys.path.insert(0, sys.argv[1])\n"
+        "import install_qp\n"
+        "install_qp.build_zipapp(sys.argv[2])\n"
+        "for root, dirs, files in os.walk(os.path.join(sys.argv[1], 'qp')):\n"
+        "    os.utime(root, (1000000000, 1000000000))\n"
+        "    for name in dirs + files:\n"
+        "        os.utime(os.path.join(root, name), (1000000000, 1000000000))\n"
+        "install_qp.build_zipapp(sys.argv[3])\n"
+    )
+    det_run = subprocess.run(
+        [PY, "-c", det_code, str(det_root), str(det_a), str(det_b)],
+        cwd=str(BASE),
+        env=_env(),
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    det_same = (
+        det_run.returncode == 0
+        and det_a.is_file()
+        and det_b.is_file()
+        and det_a.read_bytes() == det_b.read_bytes() == pyz_bytes
+    )
+    check(
+        "consecutive zipapp builds ignore mtimes and are byte-identical",
+        det_same,
+        det_run.stdout + det_run.stderr,
+    )
+    if det_same:
+        with zipfile.ZipFile(str(det_a)) as archive:
+            infos = archive.infolist()
+        det_zip = (
+            len(infos) > 0
+            and all(not info.filename.endswith("/") for info in infos)
+            and all(info.date_time == (1980, 1, 1, 0, 0, 0) for info in infos)
+            and [info.filename for info in infos]
+            == sorted(info.filename for info in infos)
+        )
+    else:
+        det_zip = False
+    check(
+        "zipapp has no directory entries and fixed sorted metadata",
+        det_zip,
+        "entries=%d" % (len(infos) if det_same else 0),
     )
     rules_home = BASE / "rules-only-home"
     rules_only = subprocess.run(
