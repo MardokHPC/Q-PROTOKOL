@@ -11,6 +11,8 @@ from . import gitops
 from . import hook
 from . import layer
 from . import names
+from . import prove
+from . import report
 from .checks import runner
 from .data import read_text as read_data_text
 
@@ -65,6 +67,26 @@ def build_parser():
         "--staged",
         action="store_true",
         help="read project facts from the git index and declarations from the working tree",
+    )
+
+    p_prove = sub.add_parser(
+        "prove",
+        help="run declared criteria and record a proof, or run an ad-hoc command",
+    )
+    p_prove.add_argument(
+        "cmd",
+        nargs=argparse.REMAINDER,
+        help="ad-hoc command and arguments after `--`",
+    )
+
+    p_report = sub.add_parser(
+        "report",
+        help="read-only report of staged changes, criteria, proof, scope and leak",
+    )
+    p_report.add_argument(
+        "--staged",
+        action="store_true",
+        help="compare the index against HEAD (the only supported mode)",
     )
 
     sub.add_parser(
@@ -357,6 +379,26 @@ def main(argv=None):
         if repo is None:
             return 2
         return runner.run_checks(repo, staged=bool(args.staged))
+
+    if command == "prove":
+        repo = _require_repo(parser, "prove")
+        if repo is None:
+            return 2
+        try:
+            return prove.run_prove(repo, list(args.cmd or []))
+        except prove.ProveError as exc:
+            print("qp prove: %s" % exc.message, file=sys.stderr)
+            return exc.code
+
+    if command == "report":
+        repo = _require_repo(parser, "report")
+        if repo is None:
+            return 2
+        try:
+            return report.run_report(repo, staged=bool(args.staged))
+        except report.ReportError as exc:
+            print("qp report: %s" % exc.message, file=sys.stderr)
+            return exc.code
 
     if command == "verify":
         repo = _require_repo(parser, "verify")

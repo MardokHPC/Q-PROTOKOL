@@ -220,6 +220,18 @@ def head_count(repo, global_config=None):
         return 0
 
 
+def combined(result):
+    return result.stdout + result.stderr
+
+
+def write_criteria_contract(repo, block, rel="QDEVhandoff.md"):
+    if isinstance(block, str):
+        body = block
+    else:
+        body = json.dumps(block, indent=2)
+    write_file(repo / rel, "# Contract\n\n```qp-criteria\n" + body + "\n```\n")
+
+
 def make_delegate(path, body):
     header = "#!/bin/sh\n"
     write_file(path, header + body)
@@ -3642,6 +3654,809 @@ def test_worktree_extensions():
     )
 
 
+# ------------------------------------------------------------------ criteria/prove
+
+
+def test_criteria_and_prove():
+    repo = make_repo("project-prove")
+    init_qdev(repo)
+    base = commit_file(repo, "base.txt", "base\n", "base")
+    if base.returncode != 0:
+        check("prove base commit", False, combined(base))
+        return
+    write_file(repo / "src/app.py", "x=1\n")
+    git(("add", "src/app.py"), repo)
+    proofs_path = repo / ".git/qprotocol/proofs.json"
+
+    no_layer = make_repo("project-prove-nolayer")
+    check(
+        "prove without layer exits 2",
+        qp(("prove",), no_layer).returncode == 2
+        and qp(("prove", "--", PY, "-c", "pass"), no_layer).returncode == 2,
+    )
+
+    no_block = qp(("prove",), repo)
+    warn = qp(("check", "--staged"), repo)
+    check(
+        "prove without criteria block exits 2 and writes nothing",
+        no_block.returncode == 2 and not proofs_path.exists(),
+        combined(no_block),
+    )
+    check(
+        "check --staged without block keeps v0.1 behavior and warns",
+        warn.returncode == 0
+        and "WARN no criteria declared" in warn.stdout
+        and "state consistent" in warn.stdout,
+        combined(warn),
+    )
+
+    write_criteria_contract(
+        repo,
+        {"version": 1, "criteria": [{"id": "unit", "cmd": [PY, "-c", "pass"]}]},
+    )
+    bad_cases = [
+        ("broken JSON", "{ broken"),
+        ("wrong version", {"version": 2, "criteria": [{"id": "unit", "cmd": [PY]}]}),
+        ("missing version", {"criteria": [{"id": "unit", "cmd": [PY]}]}),
+        ("missing criteria", {"version": 1}),
+        ("criteria not list", {"version": 1, "criteria": {"id": "unit"}}),
+        ("cmd not list", {"version": 1, "criteria": [{"id": "unit", "cmd": "true"}]}),
+        ("cmd entry not string", {"version": 1, "criteria": [{"id": "unit", "cmd": [1]}]}),
+        ("empty cmd", {"version": 1, "criteria": [{"id": "unit", "cmd": []}]}),
+        ("empty cmd0", {"version": 1, "criteria": [{"id": "unit", "cmd": ["", "x"]}]}),
+        (
+            "duplicate id",
+            {
+                "version": 1,
+                "criteria": [
+                    {"id": "unit", "cmd": [PY]},
+                    {"id": "unit", "cmd": [PY]},
+                ],
+            },
+        ),
+        ("bad id", {"version": 1, "criteria": [{"id": "Unit", "cmd": [PY]}]}),
+        ("timeout zero", {"version": 1, "criteria": [{"id": "unit", "cmd": [PY], "timeout_s": 0}]}),
+        ("timeout big", {"version": 1, "criteria": [{"id": "unit", "cmd": [PY], "timeout_s": 3601}]}),
+        ("timeout bool", {"version": 1, "criteria": [{"id": "unit", "cmd": [PY], "timeout_s": True}]}),
+        (
+            "unknown root key",
+            {"version": 1, "extra": 1, "criteria": [{"id": "unit", "cmd": [PY]}]},
+        ),
+        (
+            "unknown criterion key",
+            {
+                "version": 1,
+                "criteria": [{"id": "unit", "cmd": [PY], "shell": True}],
+            },
+        ),
+        (
+            "root not object",
+            "[]",
+        ),
+        (
+            "scope wrong type",
+            {"version": 1, "scope": "src/", "criteria": [{"id": "unit", "cmd": [PY]}]},
+        ),
+        (
+            "scope class",
+            {"version": 1, "scope": ["src/[ab].py"], "criteria": [{"id": "unit", "cmd": [PY]}]},
+        ),
+        (
+            "scope negation",
+            {"version": 1, "scope": ["!src/"], "criteria": [{"id": "unit", "cmd": [PY]}]},
+        ),
+        (
+            "scope parent dir",
+            {"version": 1, "scope": ["src/../x"], "criteria": [{"id": "unit", "cmd": [PY]}]},
+        ),
+        (
+            "scope absolute",
+            {"version": 1, "scope": ["/src/"], "criteria": [{"id": "unit", "cmd": [PY]}]},
+        ),
+    ]
+    bad_ok = True
+    bad_detail = []
+    for label, block in bad_cases:
+        write_criteria_contract(repo, block)
+        proved = qp(("prove",), repo)
+        gated = qp(("check", "--staged"), repo)
+        if proved.returncode != 2 or gated.returncode != 2:
+            bad_ok = False
+            bad_detail.append(
+                "%s: prove=%s check=%s" % (label, proved.returncode, gated.returncode)
+            )
+    check(
+        "invalid criteria blocks exit 2 in prove and check --staged",
+        bad_ok and not proofs_path.exists(),
+        "; ".join(bad_detail),
+    )
+
+    write_file(
+        repo / "QDEVhandoff.md",
+        "# Contract\n\n```qp-criteria\n"
+        '{"version":1,"criteria":[{"id":"a","cmd":["x"]}]}\n'
+        "```\n\n```qp-criteria\n"
+        '{"version":1,"criteria":[{"id":"b","cmd":["y"]}]}\n'
+        "```\n",
+    )
+    duplicate = qp(("prove",), repo)
+    check(
+        "duplicate qp-criteria blocks exit 2",
+        duplicate.returncode == 2 and "duplicate" in combined(duplicate),
+        combined(duplicate),
+    )
+    write_file(
+        repo / "QDEVhandoff.md",
+        "# Contract\n\n```qp-criteria\n{\"version\": 1, \"criteria\": []\n",
+    )
+    unterminated = qp(("prove",), repo)
+    check(
+        "unterminated qp-criteria fence exits 2",
+        unterminated.returncode == 2 and "unterminated" in combined(unterminated),
+        combined(unterminated),
+    )
+
+    red_block = {
+        "version": 1,
+        "scope": ["src/"],
+        "criteria": [
+            {"id": "good", "cmd": [PY, "-c", "print('good')"]},
+            {"id": "bad", "cmd": [PY, "-c", "import sys; sys.exit(3)"]},
+            {
+                "id": "slow",
+                "cmd": [PY, "-c", "import time; time.sleep(5)"],
+                "timeout_s": 1,
+            },
+            {"id": "missing", "cmd": ["qp-no-such-cmd-xyz"]},
+        ],
+    }
+    write_criteria_contract(repo, red_block)
+    red = qp(("prove",), repo)
+    data = read_json(proofs_path)
+    records = data.get("records", []) if isinstance(data, dict) else []
+    record = records[-1] if records else {}
+    runs = {}
+    for run in record.get("runs", []):
+        if isinstance(run, dict):
+            runs[run.get("id")] = run
+    expected_hash = hashlib.sha256(
+        json.dumps(red_block, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    tree = git(("write-tree",), repo).stdout.strip()
+    expected_state = hashlib.sha256(
+        (expected_hash + "\n" + tree).encode("utf-8")
+    ).hexdigest()
+    check(
+        "qp prove records red, timeout and missing runs and exits 1",
+        red.returncode == 1
+        and len(records) == 1
+        and record.get("state") == expected_state
+        and record.get("criteria_hash") == expected_hash
+        and record.get("index_tree") == tree
+        and record.get("satisfies") is True
+        and [r.get("id") for r in record.get("runs", [])] == [
+            "good",
+            "bad",
+            "slow",
+            "missing",
+        ]
+        and runs.get("good", {}).get("exit") == 0
+        and runs.get("bad", {}).get("exit") == 3
+        and runs.get("slow", {}).get("exit") is None
+        and runs.get("slow", {}).get("timeout") is True
+        and runs.get("missing", {}).get("exit") == 127
+        and "qp-no-such-cmd-xyz" in combined(red)
+        and all(
+            len(r.get("output_sha256", "")) == 64
+            for r in record.get("runs", [])
+        )
+        and all(isinstance(r.get("argv"), list) for r in record.get("runs", [])),
+        combined(red)[:600],
+    )
+    red_gate = qp(("check", "--staged"), repo)
+    check(
+        "gate reports recorded red and timeout criteria",
+        red_gate.returncode == 1
+        and "FAIL criterion bad: recorded exit 3" in red_gate.stdout
+        and "FAIL criterion slow: timed out" in red_gate.stdout
+        and "FAIL criterion missing: recorded exit 127" in red_gate.stdout
+        and "OK criterion good: exit 0" in red_gate.stdout,
+        red_gate.stdout + red_gate.stderr,
+    )
+
+    green_block = {
+        "version": 1,
+        "scope": ["src/"],
+        "criteria": [
+            {"id": "unit", "cmd": [PY, "-c", "print('unit ok')"]},
+            {"id": "lint", "cmd": [PY, "-c", "print('lint ok')"], "timeout_s": 30},
+        ],
+    }
+    write_criteria_contract(repo, green_block)
+    green = qp(("prove",), repo)
+    data = read_json(proofs_path)
+    record = data.get("records", [{}])[-1]
+    check(
+        "qp prove all green exits 0 and records both runs",
+        green.returncode == 0
+        and len(data.get("records", [])) == 2
+        and len(record.get("runs", [])) == 2
+        and all(r.get("exit") == 0 for r in record.get("runs", [])),
+        combined(green),
+    )
+    check(
+        "proofs.json write is atomic and leaves no temp files",
+        not list((repo / ".git/qprotocol").glob("*.tmp*")),
+    )
+
+    adhoc = qp(("prove", "--", PY, "-c", "print('adhoc')"), repo)
+    data = read_json(proofs_path)
+    arecord = data.get("records", [{}])[-1]
+    check(
+        "qp prove -- records an informative ad-hoc run",
+        adhoc.returncode == 0
+        and arecord.get("id") == "adhoc"
+        and arecord.get("satisfies") is False
+        and arecord.get("runs", [{}])[0].get("exit") == 0
+        and arecord.get("runs", [{}])[0].get("argv") == [PY, "-c", "print('adhoc')"],
+        combined(adhoc),
+    )
+    write_file(repo / "src/app.py", "x=2\n")
+    git(("add", "src/app.py"), repo)
+    adhoc2 = qp(("prove", "--", PY, "-c", "print('adhoc2')"), repo)
+    after_adhoc = qp(("check", "--staged"), repo)
+    check(
+        "ad-hoc proof never satisfies a declared criterion",
+        adhoc2.returncode == 0
+        and after_adhoc.returncode == 1
+        and "FAIL no fresh proof for criterion unit" in after_adhoc.stdout
+        and "stale proof: index tree changed" in after_adhoc.stdout,
+        after_adhoc.stdout + after_adhoc.stderr,
+    )
+    adhoc_fail = qp(("prove", "--", PY, "-c", "import sys; sys.exit(4)"), repo)
+    adhoc_missing = qp(("prove", "--", "qp-no-such-cmd-xyz"), repo)
+    empty_adhoc = qp(("prove", "--"), repo)
+    missing_dash = qp(("prove", "echo", "hi"), repo)
+    data = read_json(proofs_path)
+    tail_records = data.get("records", [])[-2:]
+    tail_runs = [r["runs"][0] for r in tail_records]
+    check(
+        "ad-hoc failures exit 1, missing command records 127, empty cmd exits 2",
+        adhoc_fail.returncode == 1
+        and adhoc_missing.returncode == 1
+        and tail_records[0].get("id") == "adhoc"
+        and tail_runs[0].get("exit") == 4
+        and tail_runs[1].get("exit") == 127
+        and empty_adhoc.returncode == 2
+        and missing_dash.returncode == 2,
+        combined(adhoc_fail) + combined(empty_adhoc) + combined(missing_dash),
+    )
+
+    data = read_json(proofs_path)
+    data["records"] = [
+        {"id": "old%d" % number, "satisfies": False} for number in range(25)
+    ]
+    write_file(proofs_path, json.dumps(data, indent=2) + "\n")
+    capped = qp(("prove", "--", PY, "-c", "pass"), repo)
+    data = read_json(proofs_path)
+    kept = data.get("records", [])
+    check(
+        "proofs.json keeps the last 20 records",
+        capped.returncode == 0
+        and len(kept) == 20
+        and kept[-1].get("id") == "adhoc"
+        and kept[-2].get("id") == "old24"
+        and kept[0].get("id") == "old6",
+        combined(capped),
+    )
+
+
+# ----------------------------------------------------------------------- scope
+
+
+def test_scope_rules_and_gate():
+    repo = make_repo("project-scope")
+    init_qdev(repo)
+    write_file(repo / "src/old.py", "old\n")
+    write_file(repo / "tests/test_a.py", "t\n")
+    write_file(repo / "keep.txt", "k\n")
+    git(("add", "src/old.py", "tests/test_a.py", "keep.txt"), repo)
+    base = git(("commit", "-q", "-m", "base"), repo)
+    if base.returncode != 0:
+        check("scope base commit", False, combined(base))
+        return
+
+    def reset():
+        git(("reset", "-q", "--hard", "HEAD"), repo)
+        git(("clean", "-q", "-fd"), repo)
+
+    def contract(scope):
+        block = {
+            "version": 1,
+            "criteria": [{"id": "unit", "cmd": [PY, "-c", "pass"]}],
+        }
+        if scope is not None:
+            block["scope"] = scope
+        write_criteria_contract(repo, block)
+
+    def scope_case(name, scope, rel, inside):
+        reset()
+        contract(scope)
+        write_file(repo / rel, "x\n")
+        git(("add", rel), repo)
+        proved = qp(("prove",), repo)
+        gated = qp(("check", "--staged"), repo)
+        if inside:
+            ok = (
+                proved.returncode == 0
+                and gated.returncode == 0
+                and "OK scope" in gated.stdout
+                and "FAIL out of scope" not in gated.stdout
+            )
+        else:
+            ok = (
+                proved.returncode == 0
+                and gated.returncode == 1
+                and ("FAIL out of scope %s" % rel) in gated.stdout
+            )
+        check("scope " + name, ok, gated.stdout + gated.stderr)
+
+    reset()
+    contract([])
+    write_file(repo / "new.txt", "n\n")
+    git(("add", "new.txt"), repo)
+    proved = qp(("prove",), repo)
+    gated = qp(("check", "--staged"), repo)
+    check(
+        "scope [] fails every staged path and exits 1",
+        proved.returncode == 0
+        and gated.returncode == 1
+        and "FAIL out of scope new.txt" in gated.stdout,
+        gated.stdout + gated.stderr,
+    )
+
+    reset()
+    contract(None)
+    write_file(repo / "any/deep.txt", "x\n")
+    git(("add", "any/deep.txt"), repo)
+    proved = qp(("prove",), repo)
+    gated = qp(("check", "--staged"), repo)
+    check(
+        "absent scope skips the scope check",
+        proved.returncode == 0
+        and gated.returncode == 0
+        and "out of scope" not in gated.stdout,
+        gated.stdout + gated.stderr,
+    )
+
+    scope_case("exact path inside", ["pyproject.toml"], "pyproject.toml", True)
+    scope_case("exact path sibling outside", ["pyproject.toml"], "pyproject.toml.bak", False)
+    scope_case("dir prefix nested inside", ["src/"], "src/sub/a.py", True)
+    scope_case("dir prefix does not match file named dir", ["assets/"], "assets", False)
+    scope_case("star within one segment", ["src/*.py"], "src/a.py", True)
+    scope_case("star does not cross slash", ["src/*.py"], "src/sub/a.py", False)
+    scope_case("question matches one character", ["src/?.py"], "src/a.py", True)
+    scope_case("question does not match zero chars", ["src/?.py"], "src/ab.py", False)
+    scope_case("double star matches nested", ["src/**"], "src/a/b/c.py", True)
+    scope_case("double star matches one level", ["src/**"], "src/a.py", True)
+    scope_case("case-sensitive comparison", ["src/A.py"], "src/a.py", False)
+
+    reset()
+    contract(["src/new.py"])
+    renamed = git(("mv", "src/old.py", "src/new.py"), repo)
+    proved = qp(("prove",), repo)
+    gated = qp(("check", "--staged"), repo)
+    check(
+        "scope checks the old path of a rename",
+        renamed.returncode == 0
+        and proved.returncode == 0
+        and gated.returncode == 1
+        and "FAIL out of scope src/old.py" in gated.stdout
+        and "src/new.py" not in gated.stdout,
+        gated.stdout + gated.stderr,
+    )
+
+    reset()
+    contract(["src/"])
+    git(("mv", "src/old.py", "src/new.py"), repo)
+    proved = qp(("prove",), repo)
+    gated = qp(("check", "--staged"), repo)
+    check(
+        "scope rename with both paths inside passes",
+        proved.returncode == 0
+        and gated.returncode == 0
+        and "OK scope: 2/2 inside" in gated.stdout,
+        gated.stdout + gated.stderr,
+    )
+
+    reset()
+    contract(["tests/"])
+    removed = git(("rm", "-q", "src/old.py"), repo)
+    proved = qp(("prove",), repo)
+    gated = qp(("check", "--staged"), repo)
+    check(
+        "scope checks a deletion path",
+        removed.returncode == 0
+        and proved.returncode == 0
+        and gated.returncode == 1
+        and "FAIL out of scope src/old.py" in gated.stdout,
+        gated.stdout + gated.stderr,
+    )
+
+    reset()
+    contract(["src/"])
+    git(("rm", "-q", "src/old.py"), repo)
+    proved = qp(("prove",), repo)
+    gated = qp(("check", "--staged"), repo)
+    check(
+        "scope deletion inside passes",
+        proved.returncode == 0 and gated.returncode == 0,
+        gated.stdout + gated.stderr,
+    )
+
+
+# ------------------------------------------------------ freshness, hook, report
+
+
+def test_prove_freshness_gate_hook():
+    repo = make_repo("project-fresh")
+    init_qdev(repo)
+    base = commit_file(repo, "base.txt", "base\n", "base")
+    if base.returncode != 0:
+        check("freshness base commit", False, combined(base))
+        return
+    block = {
+        "version": 1,
+        "scope": ["src/"],
+        "criteria": [{"id": "unit", "cmd": [PY, "-c", "print('unit ok')"]}],
+    }
+    write_criteria_contract(repo, block)
+    write_file(repo / "src/a.py", "v1\n")
+    git(("add", "src/a.py"), repo)
+    proofs_path = repo / ".git/qprotocol/proofs.json"
+
+    before = qp(("check", "--staged"), repo)
+    blocked_commit = git(("commit", "-q", "-m", "no proof"), repo)
+    check(
+        "gate and hook block commit without fresh proof",
+        before.returncode == 1
+        and "FAIL no fresh proof for criterion unit" in before.stdout
+        and blocked_commit.returncode != 0
+        and head_count(repo) == 1
+        and "FAIL no fresh proof for criterion unit" in combined(blocked_commit),
+        before.stdout + combined(blocked_commit),
+    )
+
+    proved = qp(("prove",), repo)
+    after = qp(("check", "--staged"), repo)
+    committed = git(("commit", "-q", "-m", "with proof"), repo)
+    post = qp(("check", "--staged"), repo)
+    check(
+        "prove makes gate pass and hook allows commit",
+        proved.returncode == 0
+        and after.returncode == 0
+        and "OK criteria: 1/1 green" in after.stdout
+        and committed.returncode == 0
+        and head_count(repo) == 2
+        and post.returncode == 0
+        and "OK nothing staged" in post.stdout,
+        after.stdout + combined(committed) + post.stdout,
+    )
+
+    write_file(repo / "src/a.py", "v2\n")
+    git(("add", "src/a.py"), repo)
+    stale = qp(("check", "--staged"), repo)
+    check(
+        "staging new content makes the proof stale",
+        stale.returncode == 1
+        and "FAIL no fresh proof for criterion unit" in stale.stdout
+        and "stale proof: index tree changed" in stale.stdout,
+        stale.stdout + stale.stderr,
+    )
+
+    proof_bytes = proofs_path.read_bytes()
+    write_file(repo / "src/a.py", "v3\n")
+    dirty = qp(("prove",), repo)
+    check(
+        "prove refuses a dirty worktree file in scope",
+        dirty.returncode == 1
+        and "src/a.py" in combined(dirty)
+        and proofs_path.read_bytes() == proof_bytes,
+        combined(dirty),
+    )
+    write_file(repo / "src/a.py", "v2\n")
+    write_file(repo / "src/untracked.py", "u\n")
+    dirty_untracked = qp(("prove",), repo)
+    check(
+        "prove refuses an untracked file in scope",
+        dirty_untracked.returncode == 1
+        and "src/untracked.py" in combined(dirty_untracked)
+        and proofs_path.read_bytes() == proof_bytes,
+        combined(dirty_untracked),
+    )
+    (repo / "src/untracked.py").unlink()
+
+    write_file(repo / "notes.txt", "outside scope\n")
+    outside = qp(("prove",), repo)
+    outside_gate = qp(("check", "--staged"), repo)
+    check(
+        "untracked file outside scope does not block prove",
+        outside.returncode == 0 and outside_gate.returncode == 0,
+        combined(outside) + outside_gate.stdout,
+    )
+
+    changed_block = dict(block)
+    changed_block["criteria"] = [
+        {"id": "unit", "cmd": [PY, "-c", "print('unit ok')"], "timeout_s": 30}
+    ]
+    write_criteria_contract(repo, changed_block)
+    criteria_stale = qp(("check", "--staged"), repo)
+    check(
+        "changing criteria makes the proof stale",
+        criteria_stale.returncode == 1
+        and "stale proof: criteria changed" in criteria_stale.stdout,
+        criteria_stale.stdout + criteria_stale.stderr,
+    )
+    write_criteria_contract(repo, block)
+    restored = qp(("check", "--staged"), repo)
+    check(
+        "restoring identical criteria makes the proof fresh again",
+        restored.returncode == 0,
+        restored.stdout + restored.stderr,
+    )
+
+    git(("reset", "-q"), repo)
+    nothing = qp(("check", "--staged"), repo)
+    write_file(repo / "src/a.py", "v2\n")
+    git(("add", "src/a.py"), repo)
+    readded = qp(("check", "--staged"), repo)
+    check(
+        "reset then re-adding identical content keeps the proof valid",
+        nothing.returncode == 0
+        and "OK nothing staged" in nothing.stdout
+        and readded.returncode == 0
+        and "OK criteria: 1/1 green" in readded.stdout,
+        nothing.stdout + readded.stdout + readded.stderr,
+    )
+
+    tree = git(("rev-parse", "HEAD^{tree}"), repo).stdout.strip()
+    made = git(("commit-tree", tree, "-p", "HEAD", "-m", "move head"), repo)
+    alt = made.stdout.strip()
+    soft = git(("reset", "--soft", alt), repo)
+    moved = qp(("check", "--staged"), repo)
+    check(
+        "moving HEAD without touching the index keeps the proof fresh",
+        made.returncode == 0
+        and soft.returncode == 0
+        and moved.returncode == 0
+        and "OK criteria: 1/1 green" in moved.stdout,
+        combined(made) + combined(soft) + moved.stdout + moved.stderr,
+    )
+
+    head_before = head_count(repo)
+    write_file(repo / "other.txt", "o\n")
+    git(("add", "other.txt"), repo)
+    out_gate = qp(("check", "--staged"), repo)
+    out_proved = qp(("prove",), repo)
+    out_commit = git(("commit", "-q", "-m", "out of scope"), repo)
+    check(
+        "scope violation fails gate and hook blocks commit",
+        out_gate.returncode == 1
+        and "FAIL out of scope other.txt" in out_gate.stdout
+        and out_proved.returncode == 0
+        and out_commit.returncode != 0
+        and head_count(repo) == head_before
+        and "FAIL out of scope other.txt" in combined(out_commit),
+        out_gate.stdout + combined(out_commit),
+    )
+    git(("rm", "--cached", "-q", "other.txt"), repo)
+    (repo / "other.txt").unlink()
+    re_proved = qp(("prove",), repo)
+    ok_commit = git(("commit", "-q", "-m", "with proof and scope"), repo)
+    check(
+        "commit passes hook after fresh proof and clean scope",
+        re_proved.returncode == 0
+        and ok_commit.returncode == 0
+        and head_count(repo) == head_before + 1,
+        combined(re_proved) + combined(ok_commit),
+    )
+
+
+def test_report_command():
+    repo = make_repo("project-report")
+    init_qdev(repo)
+    base = commit_file(repo, "base.txt", "base\n", "base")
+    if base.returncode != 0:
+        check("report base commit", False, combined(base))
+        return
+    proofs_path = repo / ".git/qprotocol/proofs.json"
+    empty = qp(("report", "--staged"), repo)
+    empty_plain = qp(("report",), repo)
+    check(
+        "report with nothing staged says nothing staged and stays read-only",
+        empty.returncode == 0
+        and "nothing staged" in empty.stdout
+        and empty_plain.returncode == 0
+        and "nothing staged" in empty_plain.stdout
+        and not proofs_path.exists(),
+        combined(empty) + combined(empty_plain),
+    )
+
+    write_file(repo / "src/a.py", "a\n")
+    git(("add", "src/a.py"), repo)
+    undeclared = qp(("report", "--staged"), repo)
+    check(
+        "report shows not-declared scope and criteria without a block",
+        undeclared.returncode == 0
+        and "files: 1 (+1 -0)" in undeclared.stdout
+        and "scope: not declared" in undeclared.stdout
+        and "criteria: not declared" in undeclared.stdout
+        and "stale: no" in undeclared.stdout
+        and "adhoc: none" in undeclared.stdout
+        and "leak: none" in undeclared.stdout
+        and not proofs_path.exists(),
+        undeclared.stdout + undeclared.stderr,
+    )
+
+    write_criteria_contract(repo, "{ broken")
+    broken = qp(("report", "--staged"), repo)
+    check(
+        "report exits 2 on broken criteria configuration",
+        broken.returncode == 2,
+        combined(broken),
+    )
+
+    block = {
+        "version": 1,
+        "scope": ["src/"],
+        "criteria": [{"id": "unit", "cmd": [PY, "-c", "print('ok')"]}],
+    }
+    write_criteria_contract(repo, block)
+    before = qp(("report", "--staged"), repo)
+    check(
+        "report shows missing proof and declared scope",
+        before.returncode == 0
+        and "scope: declared, 1/1 inside" in before.stdout
+        and "criteria: 0/1 green - proof: none" in before.stdout
+        and "stale: no" in before.stdout
+        and not proofs_path.exists(),
+        before.stdout + before.stderr,
+    )
+
+    proved = qp(("prove",), repo)
+    proof_bytes = proofs_path.read_bytes()
+    fresh = qp(("report", "--staged"), repo)
+    check(
+        "report shows fresh proof, criteria and stays read-only",
+        proved.returncode == 0
+        and fresh.returncode == 0
+        and "criteria: 1/1 green - proof " in fresh.stdout
+        and "recorded " in fresh.stdout
+        and "stale: no   adhoc: none" in fresh.stdout
+        and "unit" in fresh.stdout
+        and proofs_path.read_bytes() == proof_bytes,
+        fresh.stdout + fresh.stderr,
+    )
+
+    adhoc = qp(("prove", "--", PY, "-c", "pass"), repo)
+    with_adhoc = qp(("report", "--staged"), repo)
+    check(
+        "report shows the ad-hoc run without counting it as proof",
+        adhoc.returncode == 0
+        and "adhoc: exit 0" in with_adhoc.stdout
+        and "criteria: 1/1 green" in with_adhoc.stdout,
+        with_adhoc.stdout,
+    )
+
+    write_file(repo / "src/a.py", "b\n")
+    git(("add", "src/a.py"), repo)
+    stale = qp(("report", "--staged"), repo)
+    check(
+        "report shows a stale proof after an index change",
+        stale.returncode == 0
+        and "criteria: 0/1 green - proof: stale" in stale.stdout
+        and "stale: yes (index tree changed)" in stale.stdout,
+        stale.stdout + stale.stderr,
+    )
+
+    write_file(repo / "other.txt", "o\n")
+    git(("add", "other.txt"), repo)
+    git(("add", "-f", "QHANDOFF.md"), repo)
+    mixed = qp(("report", "--staged"), repo)
+    check(
+        "report shows out-of-scope paths and leaks",
+        mixed.returncode == 0
+        and "scope: declared, 1/3 inside" in mixed.stdout
+        and "other.txt" in mixed.stdout
+        and "QHANDOFF.md" in mixed.stdout
+        and "leak: none" not in mixed.stdout,
+        mixed.stdout + mixed.stderr,
+    )
+
+
+def test_prove_lifecycle_worktrees():
+    repo = make_repo("project-proof-life")
+    init_qdev(repo)
+    base = commit_file(repo, "base.txt", "base\n", "base")
+    if base.returncode != 0:
+        check("proof lifecycle base commit", False, combined(base))
+        return
+    block = {
+        "version": 1,
+        "scope": ["src/"],
+        "criteria": [{"id": "unit", "cmd": [PY, "-c", "pass"]}],
+    }
+    write_criteria_contract(repo, block)
+    write_file(repo / "src/a.py", "a\n")
+    git(("add", "src/a.py"), repo)
+    proved = qp(("prove",), repo)
+    proofs_main = repo / ".git/qprotocol/proofs.json"
+    check(
+        "prove writes proofs.json in the worktree git dir",
+        proved.returncode == 0 and proofs_main.is_file(),
+        combined(proved),
+    )
+    check(
+        "proofs.json is not copied into the mirror",
+        not (repo / ".git/qprotocol/layer/proofs.json").exists()
+        and not (repo / ".git/qprotocol/layer/names.json").exists(),
+    )
+
+    linked = BASE / "project-proof-life-linked"
+    added = git(("worktree", "add", "-q", "-b", "proof-wt", str(linked)), repo)
+    check("proof lifecycle worktree add", added.returncode == 0, added.stderr)
+    if added.returncode == 0:
+        linked_init = init_qdev(linked)
+        write_criteria_contract(linked, block)
+        write_file(linked / "src/a.py", "wt\n")
+        git(("add", "src/a.py"), linked)
+        gitdirs = list((repo / ".git/worktrees").glob("*/"))
+        linked_gitdir = gitdirs[0] if gitdirs else None
+        linked_proofs = (
+            linked_gitdir / "qprotocol/proofs.json" if linked_gitdir else None
+        )
+        before = qp(("check", "--staged"), linked)
+        linked_prove = qp(("prove",), linked)
+        after = qp(("check", "--staged"), linked)
+        main_tree = read_json(proofs_main).get("records", [{}])[-1].get("index_tree")
+        linked_tree = (
+            read_json(linked_proofs).get("records", [{}])[-1].get("index_tree")
+            if linked_proofs and linked_proofs.is_file()
+            else None
+        )
+        check(
+            "linked worktree records its own proof independently",
+            linked_init.returncode == 0
+            and before.returncode == 1
+            and linked_prove.returncode == 0
+            and after.returncode == 0
+            and linked_proofs is not None
+            and linked_proofs.is_file()
+            and proofs_main.is_file()
+            and linked_tree is not None
+            and linked_tree != main_tree,
+            combined(linked_prove) + after.stdout + after.stderr,
+        )
+        un_linked = qp(("uninstall", "--force"), linked)
+        check(
+            "uninstall linked worktree removes only its proofs.json",
+            un_linked.returncode == 0
+            and linked_proofs is not None
+            and not linked_proofs.exists()
+            and proofs_main.is_file(),
+            combined(un_linked),
+        )
+
+    un_main = qp(("uninstall", "--force"), repo)
+    check(
+        "uninstall removes proofs.json",
+        un_main.returncode == 0
+        and not proofs_main.exists()
+        and not (repo / ".git/qprotocol").exists(),
+        combined(un_main),
+    )
+
+
 # ----------------------------------------------------------------------- main
 
 
@@ -3684,6 +4499,11 @@ def main():
         test_qbench_check()
         test_extension_lifecycle()
         test_worktree_extensions()
+        test_criteria_and_prove()
+        test_scope_rules_and_gate()
+        test_prove_freshness_gate_hook()
+        test_report_command()
+        test_prove_lifecycle_worktrees()
         test_install_and_launchers()
         test_install_agent_commands()
     finally:

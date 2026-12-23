@@ -50,6 +50,10 @@ def names_path(repo):
     return repo.gitdir / "qprotocol" / "names.json"
 
 
+def proofs_path(repo):
+    return repo.gitdir / "qprotocol" / "proofs.json"
+
+
 def mirror_dir(repo):
     return repo.gitdir / "qprotocol" / "layer"
 
@@ -1515,11 +1519,12 @@ def uninstall(repo, force=False, out=None):
 
     others = _other_installed_worktrees(repo)
 
-    try:
-        if names_path(repo).exists():
-            names_path(repo).unlink()
-    except OSError:
-        pass
+    for local_file in (names_path(repo), proofs_path(repo)):
+        try:
+            if local_file.exists():
+                local_file.unlink()
+        except OSError:
+            pass
     try:
         if mirror_dir(repo).exists():
             shutil.rmtree(str(mirror_dir(repo)))
