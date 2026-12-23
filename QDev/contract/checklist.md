@@ -79,10 +79,18 @@ Pass every point. If one fails, fix the document — not the checklist.
 23. **The adversarial review names a real reviewer**: §0 reports the reviewer slug/name, the date
     and the verdict/answers, or exactly `adversarial review not performed` when no reviewer
     subagent is available or installed; self-answers never count or pass as a review.
+24. **The contract ends with exactly one `qp-criteria` block** in a fence tagged `qp-criteria`:
+    valid JSON, schema version 1, root keys only `version`, `criteria`, `scope`; at least one
+    criterion; unique `id` matching `[a-z0-9._-]{1,32}`; `cmd` a non-empty argv array of strings
+    (no shell string, no NUL); `timeout_s` 1..3600; `scope` a list of POSIX patterns if present
+    (`[]` admits no path, absent means no scope check). The commands are real project commands with
+    the exact argv, not always-zero placeholders. `qp prove` runs them and `qp check --staged`
+    requires a fresh green proof for every criterion and staged paths inside `scope` (see
+    `<Q-PROTOKOL>/docs/proof.md`).
 
 ## After M0, verified by the session
 
-24. **M0 state is green**: `qp verify` exits 0 with its three lines — mapping coherent and layer
+25. **M0 state is green**: `qp verify` exits 0 with its three lines — mapping coherent and layer
     files present; every layer path ignored by the anchored block and not tracked or staged; local
     `core.hooksPath` resolves to `<git-common-dir>/qprotocol/hooks` with the wrapper set and
     delegate recorded (executable on POSIX, no bit required on Windows) and `qp check` exits 0;

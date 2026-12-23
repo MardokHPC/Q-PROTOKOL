@@ -51,6 +51,9 @@ The Cursor rule carries `alwaysApply: true` and the Antigravity rule `trigger: a
 | Command | 0 | 1 | 2 |
 |---|---|---|---|
 | `qp check` | consistent | violation | configuration error or missing layer |
+| `qp check --staged` | consistent, nothing staged, or no `qp-criteria` block (v0.1 behaviour with `WARN no criteria declared`) | out of scope, or missing/stale/red proof | configuration error (invalid `qp-criteria` block, unreadable proofs file, failed `git write-tree`) or missing layer |
+| `qp prove` | every declared criterion green, or ad-hoc command exited 0 | criterion red or timed out, refused for a dirty worktree, or ad-hoc command exited non-zero | configuration error, missing `qp-criteria` block (declared run), or missing layer |
+| `qp report` | report printed | - | configuration error, unreadable proofs file, failed `git write-tree`, or missing layer |
 | `qp verify` | layer, ignore, hook and state OK | one or more problems (violation or broken setup) | missing layer/configuration error (or the state check alone returns 2) |
 | `qp status` | layer present | - | layer absent or unreadable mapping |
 | `qp init`, `qp add` | written, dry-run plan, or cancelled interactively | - | refusal or error (unknown family/extension, incompatible extension, foreign file, different family already installed, no TTY menu without family, invalid/EOF menu input, legacy repo-mode refusal) |
@@ -122,9 +125,37 @@ Adds a protocol extension to the existing core layer: `qdebug`, `qmeasure` or `q
 qp check [--staged]
 ```
 
-Validates the declared state and layer guards. Without `--staged`, project facts are read from the working tree. With `--staged`, project facts come from the git index while layer declarations stay in the working tree; this is what the pre-commit hook runs. It also runs the checks of every installed extension (QDebug, QMeasure, QBench).
+Validates the declared state and layer guards. Without `--staged`, project facts are read from the working tree and only the v0.1 checks run (core plus every installed extension: QDebug, QMeasure, QBench). With `--staged`, project facts come from the git index while layer declarations stay in the working tree; this is what the pre-commit hook runs. After the core and extension checks, `--staged` runs the staged gate:
 
-Exit codes: `0` consistent, `1` one or more `FAIL` rows (for example a version mismatch, a wrong branch or a tracked/staged layer path), `2` configuration error or missing layer (no mapping, unsupported family/protocol, invalid JSON, missing `QPROJECT.json`, invalid declared path). Checks validate files, declarations, hashes of declared manifests and optional declared Docker image metadata; they never run your tests or benchmarks.
+- with nothing staged against `HEAD`: prints `OK nothing staged` and skips scope and criteria;
+- with no `qp-criteria` block in the contract: prints `WARN no criteria declared` and keeps the v0.1 result (exit 0);
+- with a block: checks the staged paths against `scope` (`OK scope: n/m inside` or `FAIL out of scope <path>`, exit 1) and checks every declared criterion against the recorded proof (`OK criteria: n/m green (proof <state>)`, or `FAIL no fresh proof for criterion <id>` / a criterion failure line, exit 1).
+
+Exit codes: `0` consistent, `1` one or more `FAIL` rows (for example a version mismatch, a wrong branch, a tracked/staged layer path, a path out of scope or a missing/stale/red proof), `2` configuration error or missing layer (no mapping, unsupported family/protocol, invalid JSON, missing `QPROJECT.json`, invalid declared path, invalid `qp-criteria` block, unreadable proofs file, failed `git write-tree`). Checks validate files, declarations, hashes of declared manifests and optional declared Docker image metadata; `qp check` and `qp check --staged` never execute your tests or benchmarks, they only compare declarations and recorded proofs. Only `qp prove` runs commands. Details of the block, state and proof record are in [proof.md](proof.md).
+
+## prove
+
+```bash
+qp prove
+qp prove -- <cmd> [args]
+```
+
+Runs the criteria declared in the `qp-criteria` block of the contract (the family handoff file) and records the outcome in `<gitdir>/qprotocol/proofs.json`. It writes only that file: it does not stage, commit, modify tracked files or touch the index.
+
+- Without arguments, runs every declared criterion in declaration order from the repository toplevel, with `stdin` closed, the inherited environment and its `timeout_s` (default 600, range 1..3600). A timeout is recorded with `exit: null`, `timeout: true`; a command that cannot be started is recorded with `exit: 127`. stdout and stderr are captured merged and not streamed; the record keeps the full-output SHA-256, `duration_ms` and the last 4096 bytes as `output_tail`. Red runs are recorded too.
+- Before running, it checks that the layer mapping is readable and the block is valid (otherwise exit 2), and refuses with exit 1 when the worktree differs from the index for a path in stage or matching `scope` (unstaged edits, deletions, typechanges, untracked files). Worktree edits outside stage and scope are allowed.
+- With `-- <cmd> [args]`, records an ad-hoc run (`id: "adhoc"`, `satisfies: false`) that is informative only and never satisfies a declared criterion. Without a `qp-criteria` block it records `null` state fields.
+- Exit codes: `0` all criteria green (or ad-hoc exit 0), `1` a criterion is red or timed out, the run is refused for a dirty worktree, or an ad-hoc command exited non-zero, `2` configuration error, missing block or missing layer.
+
+The block schema, state formula, `proofs.json` format and limits are in [proof.md](proof.md).
+
+## report
+
+```bash
+qp report [--staged]
+```
+
+Read-only report of the staged diff against `HEAD` (`--staged` is the only supported mode and is accepted for symmetry). It prints the report header with family and protocol, `files: N (+A -D)`, scope, leak guard result, criteria status with proof age, `stale` reason and the last ad-hoc run. It does not run commands, write files or refresh the mirror. With nothing staged it prints `nothing staged`. With no block it prints `criteria: not declared`. When `scope` is declared, `files:` counts the paths evaluated by the scope gate (rename = old and new, copy = new only, layer paths excluded), while `+A -D` come from the numstat over all staged files; without `scope`, `files:` is the numstat count. Exit codes: `0` report printed, `2` configuration error, unreadable proofs file, failed `git write-tree` or missing layer.
 
 ## verify
 
@@ -157,7 +188,7 @@ qp uninstall [--force]
 
 Removes this worktree's layer. Without `--force` it requires a terminal: it lists layer files and asks `Remove the qp layer from <folder>? [y/N]`; anything other than `y`/`yes` cancels with exit 1. With no TTY it refuses without removing anything and exits 2; `--force` removes without a TTY confirmation.
 
-It removes only owned layer files and mapped directories (for QBench, JSON files declaring `QBench-1`), the per-worktree mapping and the mirror. Foreign files and a handoff contract without the protocol marker are kept and reported. While another installed worktree shares the repository, shared exclude patterns and the hook setup stay; when the last layer leaves, the qp exclude block is cleared, `core.hooksPath` is restored to its previous local value or unset, and shared qp hook/config files are removed.
+It removes only owned layer files and mapped directories (for QBench, JSON files declaring `QBench-1`), the per-worktree mapping (`<gitdir>/qprotocol/names.json`), the proof records (`<gitdir>/qprotocol/proofs.json`) and the mirror. Foreign files and a handoff contract without the protocol marker are kept and reported. While another installed worktree shares the repository, shared exclude patterns and the hook setup stay; when the last layer leaves, the qp exclude block is cleared, `core.hooksPath` is restored to its previous local value or unset, and shared qp hook/config files are removed.
 
 To change family in a worktree: `qp uninstall --force`, then `qp init <new family>`.
 

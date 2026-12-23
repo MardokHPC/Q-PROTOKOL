@@ -95,8 +95,8 @@ able to perform the adversarial review (`reviewer`, `Reality Checker` or an avai
 public catalog (for example Agency Agents) may be cited only as an optional example, never as a
 dependency and never with an app, corpus index or local path.
 
-**Phase 6 — Write the sections.** From `template.md`, in English. Fill every placeholder; blockquote
-notes do not remain.
+**Phase 6 — Write the sections.** From `template.md`, in English, including the `qp-criteria` block.
+Fill every placeholder; blockquote notes do not remain.
 
 **Phase 7 — Adversarial review.** Call a real reviewer subagent named in §8.1 (`reviewer`,
 `Reality Checker` or an available equivalent; do not invent a slug) with three questions: (1) which
@@ -122,6 +122,18 @@ checklist.
   on a new project, or directly in an existing clone); after the go the main session runs
   `qp verify` (and `qp init qmath` only if the layer is missing), then commits normal project
   changes when there is something to commit, never a protocol commit.
+- **The contract contains exactly one `qp-criteria` block** (a fence tagged `qp-criteria` holding
+  JSON, schema version 1): root keys `version`, `criteria` and optional `scope`, no others. Each
+  criterion has `id` (`[a-z0-9._-]{1,32}`, unique), `cmd` (non-empty array of strings, an argv, never
+  a shell string) and optional `timeout_s` (1..3600, default 600); at least one criterion is
+  required. `scope` is a list of repo-relative POSIX patterns (exact path, trailing `/`, `*` and `?`
+  inside one segment, `**` across segments; no classes or negation); omit `scope` for no scope check,
+  `[]` admits no path. A criterion is a local command that checks a committed artifact or script
+  (a checker, a build, a reproduction script) and exits 0 when the declared artifact passes; it is
+  not a proof of a mathematical claim and must not be a placeholder that always exits 0. `qp prove`
+  runs the criteria in order and records a proof bound to the index tree; `qp check --staged` and the
+  pre-commit hook require a fresh green proof for every criterion and every staged path inside
+  `scope`. Syntax and limits: `<Q-PROTOKOL>/docs/proof.md`.
 - **Local Q names.** The QMath layer is local, excluded from git and never tracked. `qp init
   qmath` creates `QAGENTS.md`, `QPROJECT.json` (`protocol` = `QMath-1`), `QHANDOFF.md`,
   `QCLAIMS.md`, `QNEGATIVES.md`, `QPROBES.md`, plus `QVERSION` when the project has no tracked

@@ -297,6 +297,26 @@ At signing (`<YYYY-MM-DD>`): only documents / `<artifacts>`.
 Live state: `QHANDOFF.md` or the project's declared `live_state` path. Not updated after signing.
 The local QMath layer is initialized by `qp init qmath` (M0); nothing of it is tracked.
 
+## Criteria block (machine-read)
+
+The contract contains exactly one `qp-criteria` fenced JSON block. Put it after §13 and before §14 so
+that amendments stay at the bottom; never add a second block. Replace the example command and paths
+with the project's real ones and keep only the schema keys. `qp prove` runs the criteria in order and
+records a proof bound to the index tree; `qp check --staged` (the pre-commit hook) blocks a commit
+without a fresh green proof for every criterion or with a staged path outside `scope`. A criterion
+checks a committed script or artifact; it does not prove a mathematical claim. Schema, state formula
+and limits: `<Q-PROTOKOL>/docs/proof.md`.
+
+```qp-criteria
+{
+  "version": 1,
+  "scope": ["scripts/", "src/", "data/"],
+  "criteria": [
+    {"id": "check", "cmd": ["python", "scripts/check.py"], "timeout_s": 300}
+  ]
+}
+```
+
 ## §14 — Amendments
 
 > **Note.** The body above is not rewritten. Each item: date, superseded section, artifact (line of

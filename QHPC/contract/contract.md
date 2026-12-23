@@ -48,7 +48,8 @@ the record of traps already paid for. If there is no such material, skip this so
 
 **4. The protocol files: `suite.md`, `template.md`, `checklist.md`.**
 Read them before writing from the Q-PROTOKOL checkout, in `QHPC/contract/`. `suite.md` contains
-the invariants, `template.md` the sections, `checklist.md` the final self-check.
+the invariants, `template.md` the sections, `checklist.md` the final self-check. For the
+`qp-criteria` block read `<Q-PROTOKOL>/docs/proof.md` (schema, state, limits).
 
 ---
 
@@ -93,10 +94,11 @@ able to perform the adversarial review (`reviewer`, `Reality Checker` or an avai
 public catalog (for example Agency Agents) may be cited only as an optional example, never as a
 dependency and never with an app, corpus index or local path.
 
-**Phase 6 — Write the sections.** From `template.md`. In English. Typical length 400-600 lines: below
-300 something is missing, above 900 it is prose.
+**Phase 6 — Write the sections.** From `template.md`, including the `qp-criteria` block at the bottom.
+In English. Typical length 400-600 lines: below 300 something is missing, above 900 it is prose.
 
-**Phase 7 — Self-check.** `checklist.md`, all points. If one fails, fix the document, not the checklist.
+**Phase 7 — Self-check.** `checklist.md`, all points, including the `qp-criteria` block. If one fails,
+fix the document, not the checklist.
 
 **Phase 8 — Adversarial review.** Call a real reviewer subagent named in §8.1 (`reviewer`,
 `Reality Checker` or an available equivalent; do not invent a slug) with one question only:
@@ -135,6 +137,17 @@ is not a review and is never presented as one, and the fallback is never silent.
   new project, or directly in an existing clone); after the go the main session runs `qp verify`
   (and `qp init qhpc` only if the layer is missing) and commits normal project changes when there
   is something to commit, never a protocol commit.
+- **The contract ends with exactly one `qp-criteria` block** (a fence tagged `qp-criteria` holding
+  JSON, schema version 1): root keys `version`, `criteria` and optional `scope`, no others. Each
+  criterion has `id` (`[a-z0-9._-]{1,32}`, unique), `cmd` (non-empty array of strings, an argv, never
+  a shell string) and optional `timeout_s` (1..3600, default 600); at least one criterion is
+  required. `scope` is a list of repo-relative POSIX patterns (exact path, trailing `/`, `*` and `?`
+  inside one segment, `**` across segments; no classes or negation); omit `scope` for no scope check,
+  `[]` admits no path. The commands must be real commands the project uses or that the first
+  milestone provides, with the exact argv, not placeholders that always exit 0. `qp prove` runs them
+  in order and records a proof bound to the index tree; `qp check --staged` and the pre-commit hook
+  require a fresh green proof for every criterion and every staged path inside `scope`. Syntax and
+  limits: `<Q-PROTOKOL>/docs/proof.md`.
 - Do not invent numbers. If a number is needed and not measured, write "to be measured" and define
   with which command it is obtained.
 - Do not claim a performance gain, an accuracy or a superiority without an artifact that produces it.

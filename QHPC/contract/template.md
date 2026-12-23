@@ -210,3 +210,22 @@ one.
 Checklist: what is decided (ticked), what is not done yet (empty), and the most important line —
 whether the project has code or is only a document. This block is updated together with the document:
 it is not a photo of day zero, it is the state of now.
+
+## Criteria block (machine-read)
+
+The contract ends with exactly one `qp-criteria` fenced JSON block, after the last section. Replace
+the example commands and paths with the project's real ones and keep only the schema keys. `qp prove`
+runs the criteria in order and records a proof bound to the index tree; `qp check --staged` (the
+pre-commit hook) blocks a commit without a fresh green proof for every criterion or with a staged
+path outside `scope`. Schema, state formula and limits: `<Q-PROTOKOL>/docs/proof.md`.
+
+```qp-criteria
+{
+  "version": 1,
+  "scope": ["src/", "include/", "tests/", "CMakeLists.txt"],
+  "criteria": [
+    {"id": "build", "cmd": ["cmake", "--build", "build"], "timeout_s": 600},
+    {"id": "tests", "cmd": ["ctest", "--test-dir", "build", "--output-on-failure"], "timeout_s": 600}
+  ]
+}
+```

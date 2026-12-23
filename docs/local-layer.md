@@ -18,6 +18,8 @@ The layer for a family is described by the table of logical names in `qp/names.p
 
 Extensions add their own resolved paths after the core exists: QDebug adds `bugs` (`QBUGS.md`), QMeasure adds `measure` (`QMEASURE.json`), QBench adds the directory `bench_dir` (`Qbench/`) and `bench` (`Qbench/qbench.json`). Installed extension paths are added to the same mapping, exclude block and mirror.
 
+The contract may declare a `qp-criteria` block with the criteria commands and the path scope of the commit gate (schema in [proof.md](proof.md)). `qp prove` records the outcome in `<gitdir>/qprotocol/proofs.json`: a local per-worktree file, not a mapped layer file, not in the mirror, written atomically, keeping the last 20 records and removed by `qp uninstall` together with `names.json`.
+
 `QPROJECT.json` records the protocol (`QDev-1`, `QHPC-1` or `QMath-1`), project name, version, version file, branch, live state and agents paths, release metadata and the date. Templates for `QAGENTS.md` and the handoff file carry the protocol markers used to verify ownership.
 
 ## Ownership, names and collisions
@@ -55,7 +57,7 @@ The previous hook setup is recorded as the delegate in `<git-common-dir>/qprotoc
 
 1. Resolves the delegate path (default: the repository's normal `.git/hooks` directory, or the previously configured scope).
 2. Runs the delegate hook of the same name when it exists and is executable. For `pre-commit`, a non-zero delegate status blocks the commit immediately.
-3. For `pre-commit` only, after the delegate succeeds, runs `qp hook pre-commit` through the launcher path recorded in `<git-common-dir>/qprotocol/qp-path` (with `qp` on `PATH` as fallback). That entry point reads the worktree mapping, skips silently when this worktree has no layer, blocks on a broken layer configuration, and otherwise runs `qp check --staged`; a non-zero check blocks the commit. If `qp` cannot be found, the commit is blocked.
+3. For `pre-commit` only, after the delegate succeeds, runs `qp hook pre-commit` through the launcher path recorded in `<git-common-dir>/qprotocol/qp-path` (with `qp` on `PATH` as fallback). That entry point reads the worktree mapping, skips silently when this worktree has no layer, blocks on a broken layer configuration, and otherwise runs `qp check --staged`; a non-zero check blocks the commit. When the contract declares a `qp-criteria` block, that check also enforces the path scope and a fresh green proof for every declared criterion (see [proof.md](proof.md)); without a block it keeps the v0.1 behaviour. If `qp` cannot be found, the commit is blocked.
 
 The other 15 wrappers only run the delegate hook and return its status (or success when no delegate hook exists). Existing hooks are therefore chained, never disabled. If another tool overwrites `core.hooksPath`, `qp verify` reports the failure and rerunning `qp init <family>` re-chains the hooks and updates the wrappers.
 
@@ -67,7 +69,7 @@ The other 15 wrappers only run the delegate hook and return its status (or succe
 
 ## Worktree mapping
 
-`names.json` lives in the worktree's own git dir (`<gitdir>/qprotocol/names.json`) and the mirror in `<gitdir>/qprotocol/layer/`, while `info/exclude`, the hooks directory, the hook config and `qp-path` are shared in the common git dir (`<git-common-dir>/qprotocol/` and `<git-common-dir>/info/exclude`). Each clone or linked worktree therefore has its own layer files and name mapping, and `qp uninstall` removes only the current worktree's layer. While another installed worktree shares the repository, its exclude patterns and hook setup remain in place; when the last installed worktree removes its layer, the qp exclude block is cleared and the previous `core.hooksPath` setup is restored.
+`names.json` lives in the worktree's own git dir (`<gitdir>/qprotocol/names.json`), the proof records in `<gitdir>/qprotocol/proofs.json` and the mirror in `<gitdir>/qprotocol/layer/`, while `info/exclude`, the hooks directory, the hook config and `qp-path` are shared in the common git dir (`<git-common-dir>/qprotocol/` and `<git-common-dir>/info/exclude`). Each clone or linked worktree therefore has its own layer files, name mapping and proof records, and `qp uninstall` removes only the current worktree's layer and proof records. While another installed worktree shares the repository, its exclude patterns and hook setup remain in place; when the last installed worktree removes its layer, the qp exclude block is cleared and the previous `core.hooksPath` setup is restored.
 
 ## Auto-discovery and removal
 
@@ -96,10 +98,11 @@ The same installer also generates the family contract commands `/qdev`, `/qhpc` 
 - To change family, run `qp uninstall --force`, then `qp init <new family>`.
 - `qp uninstall` does not remove a handoff contract that lacks the protocol marker; it reports it as kept.
 - The hook blocks commits on a failed staged check, but it cannot prevent a local user from bypassing it or from deleting the layer.
+- The proof records in `<gitdir>/qprotocol/proofs.json` are plain local files: anyone with a shell can edit them, and `git commit --no-verify` skips the hook. A proof certifies that a declared command exited 0 on a given index tree, not that the command proves the requirement; see the limits in [proof.md](proof.md).
 
 ## Uninstall and --force
 
-`qp uninstall` removes only owned layer files of the current worktree: files with the protocol marker, mapped directories owned by the protocol (for QBench, JSON files declaring `QBench-1`), the per-worktree mapping and the mirror. Foreign files and a handoff without its marker are kept and reported. Without `--force` the command requires a terminal confirmation (`[y/N]`); with no TTY it refuses and leaves the layer in place (exit 2). `--force` removes the layer without asking. When other installed worktrees still exist, shared exclude patterns and the shared hook setup stay; when the last layer leaves, the qp exclude block is cleared, `core.hooksPath` is restored to its previous local value or unset, and the shared qp hook/config files are removed. To change family in a worktree: `qp uninstall --force`, then `qp init <new family>`.
+`qp uninstall` removes only owned layer files of the current worktree: files with the protocol marker, mapped directories owned by the protocol (for QBench, JSON files declaring `QBench-1`), the per-worktree mapping, the proof records (`<gitdir>/qprotocol/proofs.json`) and the mirror. Foreign files and a handoff without its marker are kept and reported. Without `--force` the command requires a terminal confirmation (`[y/N]`); with no TTY it refuses and leaves the layer in place (exit 2). `--force` removes the layer without asking. When other installed worktrees still exist, shared exclude patterns and the shared hook setup stay; when the last layer leaves, the qp exclude block is cleared, `core.hooksPath` is restored to its previous local value or unset, and the shared qp hook/config files are removed. To change family in a worktree: `qp uninstall --force`, then `qp init <new family>`.
 
 ## Historical archive
 

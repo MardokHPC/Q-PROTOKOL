@@ -4,6 +4,10 @@ the idea, or the state of an existing repository>. Write ONLY QDEVhandoff.md in 
 (no git writes, no commit, no code); stop and report in <=10 lines the contract path and the 2-3
 heaviest decisions, then wait for my explicit go.
 
-After my go, the main session (not the contract author) runs `qp verify` and opens QAGENTS.md before
-the session commits. If qp verify reports a missing layer, run `qp init qdev` first. The local layer
-is ignored through the git exclude block: never force-add Q-prefixed protocol files to git.
+The contract ends with exactly one fenced `qp-criteria` block (JSON, schema version 1) declaring
+the criteria commands and the path scope of the commit gate. After my go, the main session (not the
+contract author) runs `qp verify`, opens QAGENTS.md and runs `qp prove` before a normal project
+commit. If qp verify reports a missing layer, run `qp init qdev` first. The pre-commit hook runs
+`qp check --staged` and blocks a criterion without a fresh green proof or a staged file outside
+scope. The local layer is ignored through the git exclude block: never force-add Q-prefixed protocol
+files to git.
