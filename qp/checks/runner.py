@@ -38,7 +38,7 @@ def _run_staged_gate(repo, mapping, out):
         return 0
 
     code = 0
-    scope_result = prove.check_scope(cfg, entries)
+    scope_result = prove.check_scope(cfg, entries, mapping)
     if scope_result is not None:
         for path in scope_result["out"]:
             print("FAIL out of scope %s" % path, file=out)

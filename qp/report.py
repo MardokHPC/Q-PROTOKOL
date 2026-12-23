@@ -109,13 +109,18 @@ def run_report(repo, staged=False, out=None):
         scope_text = "not declared"
         scope_result = None
     else:
-        scope_result = prove.check_scope(cfg, entries)
+        scope_result = prove.check_scope(cfg, entries, mapping)
         scope_text = "declared, %d/%d inside" % (
             scope_result["inside"],
             scope_result["total"],
         )
         if scope_result["out"]:
             scope_text += " (out: %s)" % ", ".join(scope_result["out"])
+
+    if scope_result is not None:
+        # Count the same paths the scope gate evaluates (rename = old + new,
+        # copy = new only, layer paths excluded), so the two numbers agree.
+        files = scope_result["total"]
 
     print(
         "files: %d (+%d -%d)   scope: %s   leak: %s"

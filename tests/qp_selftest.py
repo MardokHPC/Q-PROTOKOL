@@ -3717,6 +3717,7 @@ def test_criteria_and_prove():
         ("missing version", {"criteria": [{"id": "unit", "cmd": [PY]}]}),
         ("missing criteria", {"version": 1}),
         ("criteria not list", {"version": 1, "criteria": {"id": "unit"}}),
+        ("empty criteria list", {"version": 1, "criteria": []}),
         ("cmd not list", {"version": 1, "criteria": [{"id": "unit", "cmd": "true"}]}),
         ("cmd entry not string", {"version": 1, "criteria": [{"id": "unit", "cmd": [1]}]}),
         ("empty cmd", {"version": 1, "criteria": [{"id": "unit", "cmd": []}]}),
@@ -3791,6 +3792,17 @@ def test_criteria_and_prove():
         "invalid criteria blocks exit 2 in prove and check --staged",
         bad_ok and not proofs_path.exists(),
         "; ".join(bad_detail),
+    )
+
+    write_criteria_contract(repo, {"version": 1, "criteria": []})
+    empty_criteria = qp(("prove",), repo)
+    check(
+        "empty criteria list exits 2 with a configuration message",
+        empty_criteria.returncode == 2
+        and "criteria" in combined(empty_criteria).lower()
+        and "at least one" in combined(empty_criteria)
+        and not proofs_path.exists(),
+        combined(empty_criteria),
     )
 
     write_file(
@@ -3895,6 +3907,14 @@ def test_criteria_and_prove():
         ],
     }
     write_criteria_contract(repo, green_block)
+    index_before = git(("ls-files", "-s"), repo).stdout
+    status_before = git(
+        ("status", "--porcelain=v1", "-z", "--untracked-files=all"), repo
+    ).stdout
+    head_before = git(("rev-parse", "HEAD"), repo).stdout
+    tracked_before = {
+        rel: read_text(repo / rel) for rel in ("base.txt", "src/app.py")
+    }
     green = qp(("prove",), repo)
     data = read_json(proofs_path)
     record = data.get("records", [{}])[-1]
@@ -3904,6 +3924,20 @@ def test_criteria_and_prove():
         and len(data.get("records", [])) == 2
         and len(record.get("runs", [])) == 2
         and all(r.get("exit") == 0 for r in record.get("runs", [])),
+        combined(green),
+    )
+    tracked_after = {
+        rel: read_text(repo / rel) for rel in ("base.txt", "src/app.py")
+    }
+    check(
+        "qp prove leaves the index and tracked files untouched",
+        git(("ls-files", "-s"), repo).stdout == index_before
+        and git(
+            ("status", "--porcelain=v1", "-z", "--untracked-files=all"), repo
+        ).stdout
+        == status_before
+        and git(("rev-parse", "HEAD"), repo).stdout == head_before
+        and tracked_after == tracked_before,
         combined(green),
     )
     check(
@@ -4149,6 +4183,14 @@ def test_scope_rules_and_gate():
         and "OK scope: 2/2 inside" in gated.stdout,
         gated.stdout + gated.stderr,
     )
+    report_rename = qp(("report", "--staged"), repo)
+    check(
+        "report counts rename paths like the scope gate",
+        report_rename.returncode == 0
+        and "files: 2 (" in report_rename.stdout
+        and "scope: declared, 2/2 inside" in report_rename.stdout,
+        report_rename.stdout + report_rename.stderr,
+    )
 
     reset()
     contract(["tests/"])
@@ -4173,6 +4215,101 @@ def test_scope_rules_and_gate():
         "scope deletion inside passes",
         proved.returncode == 0 and gated.returncode == 0,
         gated.stdout + gated.stderr,
+    )
+
+    reset()
+    contract(["src/copy.py"])
+    write_file(repo / "src/copy.py", "old\n")
+    git(("add", "src/copy.py"), repo)
+    detected = git(
+        (
+            "diff",
+            "--cached",
+            "--name-status",
+            "-M",
+            "-C",
+            "--find-copies-harder",
+        ),
+        repo,
+    )
+    proved = qp(("prove",), repo)
+    gated = qp(("check", "--staged"), repo)
+    check(
+        "scope copy (C) checks the new path and not the unchanged source",
+        detected.returncode == 0
+        and detected.stdout.startswith("C")
+        and proved.returncode == 0
+        and gated.returncode == 0
+        and "OK scope: 1/1 inside" in gated.stdout
+        and "src/old.py" not in gated.stdout,
+        detected.stdout + gated.stdout + gated.stderr,
+    )
+
+    reset()
+    contract(["src/old.py"])
+    write_file(repo / "src/copy.py", "old\n")
+    git(("add", "src/copy.py"), repo)
+    proved = qp(("prove",), repo)
+    gated = qp(("check", "--staged"), repo)
+    check(
+        "scope copy (C) fails when the new path is out of scope",
+        proved.returncode == 0
+        and gated.returncode == 1
+        and "FAIL out of scope src/copy.py" in gated.stdout
+        and "FAIL out of scope src/old.py" not in gated.stdout,
+        gated.stdout + gated.stderr,
+    )
+
+    reset()
+    contract(["src/"])
+    write_file(repo / "src/new.py", "n\n")
+    git(("add", "src/new.py"), repo)
+    git(("add", "-f", "QHANDOFF.md"), repo)
+    proved = qp(("prove",), repo)
+    gated = qp(("check", "--staged"), repo)
+    reported = qp(("report", "--staged"), repo)
+    check(
+        "layer paths are left to the leak guard and excluded from scope",
+        proved.returncode == 0
+        and gated.returncode == 1
+        and "OK scope: 1/1 inside" in gated.stdout
+        and "FAIL out of scope" not in gated.stdout
+        and "layer path tracked (QHANDOFF.md)" in gated.stdout
+        and reported.returncode == 0
+        and "files: 1 (" in reported.stdout
+        and "scope: declared, 1/1 inside" in reported.stdout
+        and "leak: QHANDOFF.md" in reported.stdout
+        and "(out:" not in reported.stdout,
+        gated.stdout + gated.stderr + reported.stdout + reported.stderr,
+    )
+
+    conflict = make_repo("project-write-tree")
+    init_qdev(conflict)
+    write_criteria_contract(
+        conflict,
+        {"version": 1, "criteria": [{"id": "unit", "cmd": [PY, "-c", "pass"]}]},
+    )
+    write_file(conflict / "a.txt", "base\n")
+    git(("add", "a.txt"), conflict)
+    git(("commit", "--no-verify", "-q", "-m", "base"), conflict)
+    git(("checkout", "-q", "-b", "side"), conflict)
+    write_file(conflict / "a.txt", "two\n")
+    git(("commit", "--no-verify", "-q", "-am", "side"), conflict)
+    git(("checkout", "-q", "main"), conflict)
+    write_file(conflict / "a.txt", "one\n")
+    git(("commit", "--no-verify", "-q", "-am", "main"), conflict)
+    merged = git(("merge", "side"), conflict)
+    gated = qp(("check", "--staged"), conflict)
+    reported = qp(("report", "--staged"), conflict)
+    check(
+        "write-tree failure exits 2 without traceback",
+        merged.returncode != 0
+        and gated.returncode == 2
+        and "cannot compute index tree" in combined(gated)
+        and "Traceback" not in combined(gated)
+        and reported.returncode == 2
+        and "Traceback" not in combined(reported),
+        combined(gated) + combined(reported),
     )
 
 
@@ -4465,9 +4602,9 @@ def test_report_command():
     check(
         "report shows out-of-scope paths and leaks",
         mixed.returncode == 0
-        and "scope: declared, 1/3 inside" in mixed.stdout
-        and "other.txt" in mixed.stdout
-        and "QHANDOFF.md" in mixed.stdout
+        and "files: 2 (" in mixed.stdout
+        and "scope: declared, 1/2 inside (out: other.txt)" in mixed.stdout
+        and "leak: QHANDOFF.md" in mixed.stdout
         and "leak: none" not in mixed.stdout,
         mixed.stdout + mixed.stderr,
     )

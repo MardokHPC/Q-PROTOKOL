@@ -168,6 +168,21 @@ def layer_exclude_patterns(mapping):
     return sorted(patterns)
 
 
+def is_layer_path(path, mapping):
+    """Return True when a repo-relative POSIX path belongs to the qp layer."""
+    paths = mapping_paths(mapping)
+    lowered = str(path).replace("\\", "/").lower()
+    for key, rel in paths.items():
+        target = rel.replace("\\", "/").lower()
+        if key in names.DIRECTORY_KEYS:
+            prefix = target.rstrip("/")
+            if lowered == prefix or lowered.startswith(prefix + "/"):
+                return True
+        elif lowered == target:
+            return True
+    return False
+
+
 def leaked_layer_paths(repo, mapping):
     paths = mapping_paths(mapping)
     file_targets = set()

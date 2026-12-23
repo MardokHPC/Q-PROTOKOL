@@ -262,6 +262,8 @@ def diff_cached_entries(repo):
         "--name-status",
         "-z",
         "-M",
+        "-C",
+        "--find-copies-harder",
         binary=True,
     )
     if code != 0:

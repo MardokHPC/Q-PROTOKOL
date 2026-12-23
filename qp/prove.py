@@ -203,6 +203,11 @@ def _validate_config(raw):
     criteria_raw = raw["criteria"]
     if not isinstance(criteria_raw, list):
         raise ProveError("'criteria' must be a list")
+    if not criteria_raw:
+        raise ProveError(
+            "'criteria' must declare at least one criterion in %s block"
+            % BLOCK_FENCE
+        )
     criteria = []
     seen = set()
     for position, item in enumerate(criteria_raw, 1):
@@ -362,12 +367,26 @@ def staged_entries(repo):
     return entries
 
 
+def entry_paths(entries, mapping=None):
+    """Return staged paths to evaluate: rename old+new, copy new only, no layer paths."""
+    paths = []
+    for status, old, new in entries:
+        kind = status[:1]
+        if kind == "R" and old is not None and old not in paths:
+            paths.append(old)
+        if new not in paths:
+            paths.append(new)
+    if mapping is not None:
+        paths = [path for path in paths if not layer.is_layer_path(path, mapping)]
+    return paths
+
+
 def dirty_worktree_paths(repo, cfg):
     entries = staged_entries(repo)
     staged = set()
-    for _status, old, new in entries:
+    for status, old, new in entries:
         staged.add(new)
-        if old is not None:
+        if status[:1] == "R" and old is not None:
             staged.add(old)
     scope_regexes = None
     if cfg is not None:
@@ -603,17 +622,11 @@ def run_prove(repo, cmd_args, out=None):
 # ---------------------------------------------------------------- gate helpers
 
 
-def check_scope(cfg, entries):
+def check_scope(cfg, entries, mapping=None):
     """Return scope stats for staged entries, or None when scope is absent."""
     if cfg.get("scope") is None:
         return None
-    paths = []
-    for status, old, new in entries:
-        if status[:1] in ("R", "C") and old is not None:
-            if old not in paths:
-                paths.append(old)
-        if new not in paths:
-            paths.append(new)
+    paths = entry_paths(entries, mapping)
     regexes = cfg.get("scope_regexes") or []
     out = [path for path in paths if not path_matches_scope(path, regexes)]
     return {
