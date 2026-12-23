@@ -1157,6 +1157,70 @@ def test_verify_negative():
     )
 
 
+# ------------------------------------------------------ launcher mismatch/heal
+
+
+def test_launcher_mismatch_self_heal():
+    repo = make_repo("project-launcher")
+    init_result = init_qdev(repo)
+    qp_path = repo / ".git/qprotocol/qp-path"
+    baseline = qp(("verify",), repo)
+    check(
+        "launcher baseline verifies",
+        init_result.returncode == 0
+        and baseline.returncode == 0
+        and qp_path.is_file(),
+        baseline.stdout + baseline.stderr,
+    )
+    old_launcher = BASE / ("old-qp.cmd" if os.name == "nt" else "old-qp")
+    if os.name == "nt":
+        write_file(old_launcher, "@echo off\r\necho qp 0.0.1\r\n")
+    else:
+        write_file(old_launcher, "#!/bin/sh\necho qp 0.0.1\n")
+        try:
+            os.chmod(str(old_launcher), 0o755)
+        except OSError:
+            pass
+    write_file(qp_path, str(old_launcher).replace("\\", "/") + "\n")
+    mismatch = qp(("verify",), repo)
+    healed = read_text(qp_path).strip() if qp_path.is_file() else ""
+    check(
+        "verify fails on foreign recorded launcher with recorded/current message",
+        mismatch.returncode == 1
+        and "recorded launcher is" in mismatch.stdout
+        and "old-qp" in mismatch.stdout
+        and "(qp 0.0.1)" in mismatch.stdout
+        and "current is 0.1.0" in mismatch.stdout
+        and "run: qp init qdev" in mismatch.stdout
+        and "qp-path self-healed" in mismatch.stdout,
+        mismatch.stdout + mismatch.stderr,
+    )
+    check(
+        "verify self-heals qp-path to the current launcher",
+        healed != ""
+        and not same_path(healed, old_launcher)
+        and Path(healed).is_file(),
+        healed,
+    )
+    after = qp(("verify",), repo)
+    check(
+        "verify passes after launcher self-heal",
+        after.returncode == 0 and "qp verify: OK" in after.stdout,
+        after.stdout + after.stderr,
+    )
+    qp_path.unlink()
+    checked = qp(("check",), repo)
+    healed_check = read_text(qp_path).strip() if qp_path.is_file() else ""
+    check(
+        "check recreates missing qp-path with the current launcher",
+        checked.returncode == 0
+        and healed_check != ""
+        and same_path(healed_check, healed)
+        and Path(healed_check).is_file(),
+        checked.stdout + checked.stderr,
+    )
+
+
 # --------------------------------------------------------------------- worktrees
 
 
@@ -4719,6 +4783,7 @@ def main():
         test_check_drift_and_errors()
         test_commit_and_leak()
         test_verify_negative()
+        test_launcher_mismatch_self_heal()
         test_worktrees()
         test_restore_uninstall()
         test_chain_default_delegate()

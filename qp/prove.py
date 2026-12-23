@@ -525,6 +525,10 @@ def run_prove(repo, cmd_args, out=None):
         mapping = layer.load_mapping(repo)
     except layer.LayerError as exc:
         raise ProveError(str(exc), exc.code)
+    try:
+        layer.heal_qp_path(repo)
+    except (layer.LayerError, OSError):
+        pass
     args = list(cmd_args or [])
     adhoc = False
     argv = []

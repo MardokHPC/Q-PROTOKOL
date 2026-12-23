@@ -6,13 +6,20 @@ import datetime
 import io
 import json
 import os
+import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 from . import gitops
 from . import names
 from .data import read_text as read_data_text
+
+try:
+    from . import __version__
+except ImportError:  # pragma: no cover - package init always defines it
+    __version__ = "0.1.0"
 
 EXCLUDE_BEGIN = "# --- qp layer (managed by qp; do not edit) ---"
 EXCLUDE_END = "# --- end qp layer ---"
@@ -753,7 +760,13 @@ def _create_runner(repo, zipapp_path=None):
                 _sh_quote(gitops.forward_path(sys.executable)),
             )
         )
-    _write_text_lf(path, body)
+    data = body.encode("utf-8")
+    try:
+        unchanged = path.read_bytes() == data
+    except OSError:
+        unchanged = False
+    if not unchanged:
+        _write_text_lf(path, body)
     if os.name != "nt":
         try:
             os.chmod(str(path), 0o755)
@@ -775,6 +788,19 @@ def detect_qp_launcher(repo):
     in_zipapp = not package_init.is_file()
     if not in_zipapp:
         return gitops.forward_path(_create_runner(repo))
+    argv0 = sys.argv[0] if sys.argv else ""
+    if argv0:
+        candidate = Path(argv0)
+        try:
+            if candidate.is_file():
+                lowered = str(candidate).lower()
+                if lowered.endswith(".pyz"):
+                    runner = _create_runner(repo, zipapp_path=candidate)
+                    return gitops.forward_path(runner)
+                if candidate.name.lower() in ("qp", "qp.exe", "qp.cmd"):
+                    return gitops.forward_path(candidate)
+        except OSError:
+            pass
     found = shutil.which("qp")
     if found and Path(found).is_file():
         return gitops.forward_path(found)
@@ -782,17 +808,130 @@ def detect_qp_launcher(repo):
         found = shutil.which("qp.cmd")
         if found and Path(found).is_file():
             return gitops.forward_path(found)
-    argv0 = sys.argv[0] if sys.argv else ""
-    if argv0:
-        candidate = Path(argv0)
-        if candidate.is_file():
-            lowered = str(candidate).lower()
-            if lowered.endswith(".pyz"):
-                runner = _create_runner(repo, zipapp_path=candidate)
-                return gitops.forward_path(runner)
-            if candidate.name.lower() in ("qp", "qp.exe", "qp.cmd"):
-                return gitops.forward_path(candidate)
     return gitops.forward_path(_create_runner(repo))
+
+
+def _read_qp_path(repo):
+    path = qp_path_file(repo)
+    try:
+        raw = path.read_bytes().decode("utf-8-sig", errors="replace")
+    except OSError:
+        return None
+    for line in raw.splitlines():
+        value = line.strip()
+        if value:
+            return value
+    return None
+
+
+def _write_qp_path(repo, launcher):
+    path = qp_path_file(repo)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = str(launcher).strip() + "\n"
+    path.write_bytes(text.encode("utf-8"))
+
+
+def _launcher_version(path):
+    candidate = Path(path)
+    try:
+        if not candidate.is_file():
+            return None
+    except OSError:
+        return None
+    if os.name == "nt":
+        argv = ["cmd", "/c", str(candidate), "--version"]
+    else:
+        argv = [str(candidate), "--version"]
+    try:
+        completed = subprocess.run(
+            argv,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if completed.returncode != 0:
+        return None
+    raw = completed.stdout or b""
+    raw += b"\n" + (completed.stderr or b"")
+    text = raw.decode("utf-8", errors="replace")
+    match = re.search(r"\bqp\s+([^\s]+)", text)
+    return match.group(1) if match else None
+
+
+def _launcher_problem(repo, family):
+    recorded = _read_qp_path(repo)
+    recorded_exists = False
+    if recorded:
+        try:
+            recorded_exists = Path(recorded).is_file()
+        except OSError:
+            recorded_exists = False
+    current = gitops.forward_path(detect_qp_launcher(repo))
+    problem = None
+    if not recorded:
+        problem = (
+            "recorded launcher is missing (qp-path absent or empty); "
+            "current is %s (qp %s at %s); run: qp init %s"
+            % (__version__, __version__, current, family)
+        )
+    elif not recorded_exists:
+        problem = (
+            "recorded launcher is %s (missing); current is %s (qp %s at %s); "
+            "run: qp init %s"
+            % (recorded, __version__, __version__, current, family)
+        )
+    elif not gitops.paths_equal(recorded, current):
+        version = _launcher_version(recorded)
+        shown = "(qp %s)" % version if version else "(version unknown)"
+        problem = (
+            "recorded launcher is %s %s; current is %s (qp %s at %s); "
+            "run: qp init %s"
+            % (recorded, shown, __version__, __version__, current, family)
+        )
+    else:
+        same_runner = gitops.paths_equal(recorded, runner_path(repo))
+        if not same_runner:
+            version = _launcher_version(recorded)
+            if version != __version__:
+                shown = "qp %s" % version if version else "version unknown"
+                problem = (
+                    "recorded launcher is %s (%s); current is %s "
+                    "(qp %s at %s); run: qp init %s"
+                    % (
+                        recorded,
+                        shown,
+                        __version__,
+                        __version__,
+                        current,
+                        family,
+                    )
+                )
+    if problem is not None:
+        try:
+            _write_qp_path(repo, current)
+            problem += (
+                "; qp-path self-healed to %s, re-run qp verify"
+                % current
+            )
+        except OSError:
+            pass
+    return problem
+
+
+def heal_qp_path(repo):
+    """Point qp-path at the current launcher; return True when rewritten."""
+    current = gitops.forward_path(detect_qp_launcher(repo))
+    recorded = _read_qp_path(repo)
+    if recorded:
+        try:
+            if Path(recorded).is_file() and gitops.paths_equal(recorded, current):
+                return False
+        except OSError:
+            pass
+    _write_qp_path(repo, current)
+    return True
 
 
 def chain_hooks(repo):
@@ -1637,6 +1776,10 @@ def verify(repo, out=None):
     hook_problems = []
     state_problems = []
 
+    launcher_problem = _launcher_problem(repo, family)
+    if launcher_problem:
+        hook_problems.append(launcher_problem)
+
     base_keys = names.base_keys(family)
     for key in base_keys:
         if key == "version_file" and mapping.get("external"):
@@ -1849,7 +1992,9 @@ def verify(repo, out=None):
     from .checks import runner
 
     buffer = io.StringIO()
-    state_check_code = runner.run_checks(repo, staged=False, out=buffer, refresh=False)
+    state_check_code = runner.run_checks(
+        repo, staged=False, out=buffer, refresh=False, heal_launcher=False
+    )
     if state_check_code != 0:
         lines = [line.strip() for line in buffer.getvalue().splitlines() if line.strip()]
         detail = lines[-1] if lines else "exit %d" % state_check_code

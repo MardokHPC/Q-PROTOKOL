@@ -83,7 +83,7 @@ def _run_staged_gate(repo, mapping, out):
     return code
 
 
-def run_checks(repo, staged=False, out=None, refresh=True):
+def run_checks(repo, staged=False, out=None, refresh=True, heal_launcher=True):
     out = out if out is not None else sys.stdout
     try:
         mapping = layer.load_mapping(repo)
@@ -100,6 +100,11 @@ def run_checks(repo, staged=False, out=None, refresh=True):
             file=out,
         )
         return 2
+    if heal_launcher:
+        try:
+            layer.heal_qp_path(repo)
+        except (layer.LayerError, OSError):
+            pass
     codes = [
         CORE_CHECKS[family](repo, staged=staged, out=out, refresh=refresh)
     ]

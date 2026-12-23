@@ -167,7 +167,7 @@ Checks installation integrity in four groups and prints one line per group:
 
 - `layer`: mapping family/protocol match, base files present, required markers, extension completeness and compatibility.
 - `ignore/leak`: the exclude block exists and contains every mapped pattern, git reports every mapped path as ignored, and no mapped path is tracked or staged.
-- `hook`: local `core.hooksPath` points at `<git-common-dir>/qprotocol/hooks`, all 16 wrappers exist with their markers and executable bit (POSIX), and the delegate setup is recorded.
+- `hook`: local `core.hooksPath` points at `<git-common-dir>/qprotocol/hooks`, all 16 wrappers exist with their markers and executable bit (POSIX), the delegate setup is recorded, and the launcher in `<git-common-dir>/qprotocol/qp-path` is the current one (same path and `qp --version`). A missing, foreign or older recorded launcher fails `qp verify` (exit 1) with `recorded launcher is <path> (qp <version>); current is <version>; run: qp init <family>` and rewrites `qp-path` to the current launcher, so the next `qp verify` passes; `qp check`, `qp prove` and `qp init` refresh `qp-path` too.
 - `state`: runs `qp check` on the working tree.
 
 It refreshes the mirror after checking. Exit codes: `0` when all four groups are OK, `1` when there are problems, `2` when the layer mapping is missing/unusable or the state check alone returns 2 with no layer/ignore/hook problems. When `core.hooksPath` was overwritten by another tool, the hook group fails; rerun `qp init <family>`.
