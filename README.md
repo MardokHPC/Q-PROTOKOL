@@ -63,6 +63,82 @@ Tracked project files live in the repository, while the Q-prefixed protocol file
 
 *The gate bites: `git add -f QAGENTS.md` trips `qp check --staged` and the pre-commit hook blocks the commit (`FAIL layer path tracked`); after `git reset -q QAGENTS.md` and staging only `app.py`, the commit passes.*
 
+## Demo: criteria, proof and scope
+
+Run this in an empty folder with a git identity configured. It creates a tiny project whose contract declares the `unit` criterion and a two-file scope; the pre-commit hook blocks the first commit for a missing proof, `qp prove` records the proof, and the same commit then passes. The last commit stages a file outside the declared scope and is blocked.
+
+````bash
+git init -b main qp-demo && cd qp-demo
+qp init qdev
+cat > QDEVhandoff.md <<'EOF'
+# QDEV handoff — demo
+
+```qp-criteria
+{
+  "version": 1,
+  "scope": ["app.py", "test_app.py"],
+  "criteria": [
+    {"id": "unit", "cmd": ["python", "-m", "unittest", "-q"], "timeout_s": 60}
+  ]
+}
+```
+EOF
+cat > app.py <<'EOF'
+def add(a, b):
+    return a + b
+EOF
+cat > test_app.py <<'EOF'
+import unittest
+
+from app import add
+
+
+class AddTest(unittest.TestCase):
+    def test_add(self):
+        self.assertEqual(add(2, 3), 5)
+EOF
+git add app.py test_app.py
+git commit -m "Add add()"        # blocked: no proof yet
+qp prove                         # runs unit and records the proof
+git commit -m "Add add()"        # passes
+echo note > notes.txt
+git add notes.txt
+git commit -m "Add notes"        # blocked: out of scope
+````
+
+Observed output (paths, commit hash and full core lines trimmed):
+
+```text
+$ git commit -m "Add add()"
+pre-commit: qp check --staged failed; commit blocked (bypass knowingly with: git commit --no-verify).
+...
+OK scope: 2/2 inside
+FAIL no fresh proof for criterion unit (no proof recorded; run: qp prove)
+
+$ qp prove
+OK unit: exit 0 (0.1s)
+qp prove: 1/1 criteria green, state 7ab65c5436d8
+
+$ git commit -m "Add add()"
+...
+OK scope: 2/2 inside
+OK criterion unit: exit 0
+OK criteria: 1/1 green (proof 7ab65c5436d8)
+[main (root-commit) <sha>] Add add()
+ 2 files changed, 10 insertions(+)
+ create mode 100644 app.py
+ create mode 100644 test_app.py
+
+$ echo note > notes.txt && git add notes.txt && git commit -m "Add notes"
+pre-commit: qp check --staged failed; commit blocked (bypass knowingly with: git commit --no-verify).
+...
+FAIL out of scope notes.txt
+FAIL scope: 0/1 inside
+FAIL no fresh proof for criterion unit (stale proof: index tree changed; run: qp prove)
+```
+
+The `qp-criteria` schema, state hash and limits are in [docs/proof.md](docs/proof.md).
+
 ## Why it exists
 
 | Agent failure mode | What Q-PROTOKOL adds |
@@ -80,7 +156,7 @@ python tests/qp_selftest.py    # exit 0 = every check passes; exit 1 = failure; 
 
 CI runs the same command on Linux, Windows and macOS, plus the declared minimum Python 3.8 on Ubuntu: `.github/workflows/selftest.yml`.
 
-`qp check` and `qp verify` exit `0` when consistent, `1` on a violation or a broken setup, and `2` on a configuration error or a missing or unreadable layer mapping. After `git clean -fdx` the mapping still exists while the layer files are gone, so `qp verify` exits `1` and `qp restore` copies the files back from the mirror. `qp status` exits `0` when the layer mapping is present and `2` when absent or unreadable. The checks validate declarations, ignore/hook integrity and the declared state; they never run your tests or benchmarks.
+`qp check` and `qp verify` exit `0` when consistent, `1` on a violation or a broken setup, and `2` on a configuration error or a missing or unreadable layer mapping. After `git clean -fdx` the mapping still exists while the layer files are gone, so `qp verify` exits `1` and `qp restore` copies the files back from the mirror. `qp status` exits `0` when the layer mapping is present and `2` when absent or unreadable. The checks validate declarations, ignore/hook integrity and the declared state; they never run your tests or benchmarks. Only `qp prove` runs the commands declared in the contract's `qp-criteria` block and records the outcome as a proof ([docs/proof.md](docs/proof.md)).
 
 ## Families and extensions
 
