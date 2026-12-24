@@ -40,11 +40,11 @@ Q-PROTOKOL is model- and agent-agnostic: local markdown and JSON files, a stdlib
 
 ## Lifecycle
 
-<img src="assets/hero/lifecycle.gif" width="880" alt="Animated lifecycle flow: qp init (qdev | qhpc | qmath) → qp verify → qp check --staged; violation blocks the commit, fix and retry; ok runs git commit through the pre-commit hook, then next change or handoff, loop back to check.">
+<img src="assets/hero/lifecycle.gif" width="880" alt="Animated lifecycle flow: qp init (qdev | qhpc | qmath) → qp verify → qp prove → qp check --staged; violation blocks the commit, fix and retry; ok runs git commit through the pre-commit hook, then next change or handoff, loop back to check.">
 
-*The lifecycle: `qp init` → `qp verify` → `qp check --staged` → commit or blocked, on loop.*
+*The lifecycle: `qp init` → `qp verify` → `qp prove` → `qp check --staged` → commit or blocked, on loop.*
 
-When the contract declares a `qp-criteria` block, `qp prove` records the proof the gate requires before a commit (see [docs/proof.md](docs/proof.md)).
+When the contract declares a `qp-criteria` block, `qp prove` runs the declared criteria and records the proof the gate requires before a commit (see [docs/proof.md](docs/proof.md)). The GIF is rendered from the landing page's lifecycle flow by `assets/scripts/render_lifecycle.py`.
 
 <img src="assets/hero/hero.gif" width="880" alt="Terminal recording of qp init, qp verify and git status in a temporary repository, showing the Q-prefixed protocol files staying out of git.">
 
