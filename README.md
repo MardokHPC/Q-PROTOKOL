@@ -13,7 +13,7 @@ qp init qdev
 qp verify
 ```
 
-`install_qp.py` writes the `qp` and `qp.cmd` launchers to `~/.local/bin` (or `--bin-dir`); add that folder to your `PATH`. For a new project run `git init -b main` and set the local git identity first. In a terminal, `qp init` without a family opens the family menu. Once the contract declares a `qp-criteria` block, `qp prove` runs the declared criteria and records the proof the gate requires before the commit (see the demo below).
+`install_qp.py` writes the `qp` and `qp.cmd` launchers to `~/.local/bin` (or `--bin-dir`); add that folder to your `PATH`. For a new project run `git init -b main` and set the local git identity first. In a terminal, `qp init` without a family opens the family menu. Once the contract declares a `qp-criteria` block, `qp prove` runs the declared criteria and records the proof the gate requires before the commit (see [docs/proof.md](docs/proof.md)).
 
 **Chat example:**
 
@@ -44,7 +44,7 @@ Q-PROTOKOL is model- and agent-agnostic: local markdown and JSON files, a stdlib
 
 *The lifecycle: `qp init` → `qp verify` → `qp check --staged` → commit or blocked, on loop.*
 
-When the contract declares a `qp-criteria` block, `qp prove` records the proof the gate requires before a commit (see the demo below).
+When the contract declares a `qp-criteria` block, `qp prove` records the proof the gate requires before a commit (see [docs/proof.md](docs/proof.md)).
 
 <img src="assets/hero/hero.gif" width="880" alt="Terminal recording of qp init, qp verify and git status in a temporary repository, showing the Q-prefixed protocol files staying out of git.">
 
@@ -64,84 +64,6 @@ Tracked project files live in the repository, while the Q-prefixed protocol file
 <img src="assets/hero/gate.gif" width="880" alt="Terminal recording of a git commit blocked by the pre-commit hook running qp check --staged, then passing after the declared state is fixed.">
 
 *The gate bites: `git add -f QAGENTS.md` trips `qp check --staged` and the pre-commit hook blocks the commit (`FAIL layer path tracked`); after `git reset -q QAGENTS.md` and staging only `app.py`, the commit passes.*
-
-## Demo: criteria, proof and scope
-
-Run this in an empty folder with a git identity configured. It creates a tiny project whose contract declares the `unit` criterion and a two-file scope; the pre-commit hook blocks the first commit for a missing proof, `qp prove` records the proof, and the same commit then passes. The last commit stages a file outside the declared scope and is blocked.
-
-````bash
-git init -b main qp-demo && cd qp-demo
-qp init qdev
-cat > QDEVhandoff.md <<'EOF'
-# QDEV handoff — demo
-
-```qp-criteria
-{
-  "version": 1,
-  "scope": ["app.py", "test_app.py"],
-  "criteria": [
-    {"id": "unit", "cmd": ["python", "-m", "unittest", "-q"], "timeout_s": 60}
-  ]
-}
-```
-EOF
-cat > app.py <<'EOF'
-def add(a, b):
-    return a + b
-EOF
-cat > test_app.py <<'EOF'
-import unittest
-
-from app import add
-
-
-class AddTest(unittest.TestCase):
-    def test_add(self):
-        self.assertEqual(add(2, 3), 5)
-EOF
-git add app.py test_app.py
-git commit -m "Add add()"        # blocked: no proof yet
-qp prove                         # runs unit and records the proof
-git commit -m "Add add()"        # passes
-echo note > notes.txt
-git add notes.txt
-git commit -m "Add notes"        # blocked: out of scope
-````
-
-Observed output (paths, commit hash and full core lines trimmed):
-
-```text
-$ git commit -m "Add add()"
-pre-commit: qp check --staged failed; commit blocked (bypass knowingly with: git commit --no-verify).
-...
-OK scope: 2/2 inside
-FAIL no fresh proof for criterion unit (no proof recorded; run: qp prove)
-
-$ qp prove
-OK unit: exit 0 (0.1s)
-qp prove: 1/1 criteria green, state 7ab65c5436d8
-
-$ git commit -m "Add add()"
-...
-OK scope: 2/2 inside
-OK criterion unit: exit 0
-OK criteria: 1/1 green (proof 7ab65c5436d8)
-[main (root-commit) <sha>] Add add()
- 2 files changed, 10 insertions(+)
- create mode 100644 app.py
- create mode 100644 test_app.py
-
-$ echo note > notes.txt && git add notes.txt && git commit -m "Add notes"
-pre-commit: qp check --staged failed; commit blocked (bypass knowingly with: git commit --no-verify).
-...
-FAIL out of scope notes.txt
-FAIL scope: 0/1 inside
-FAIL no fresh proof for criterion unit (stale proof: index tree changed; run: qp prove)
-```
-
-`python -m unittest` leaves an untracked `__pycache__/` directory in the demo repository; it is outside the declared `scope` and harmless: it does not change the gate result.
-
-The `qp-criteria` schema, state hash and limits are in [docs/proof.md](docs/proof.md).
 
 ## Why it exists
 
