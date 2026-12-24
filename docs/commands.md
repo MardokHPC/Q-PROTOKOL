@@ -167,7 +167,7 @@ Checks installation integrity in four groups and prints one line per group:
 
 - `layer`: mapping family/protocol match, base files present, required markers, extension completeness and compatibility.
 - `ignore/leak`: the exclude block exists and contains every mapped pattern, git reports every mapped path as ignored, and no mapped path is tracked or staged.
-- `hook`: local `core.hooksPath` points at `<git-common-dir>/qprotocol/hooks`, all 16 wrappers exist with their markers and executable bit (POSIX), the delegate setup is recorded, and the launcher in `<git-common-dir>/qprotocol/qp-path` is the current one (same path and `qp --version`). A missing, foreign or older recorded launcher fails `qp verify` (exit 1) with `recorded launcher is <path> (qp <version>); current is <version>; run: qp init <family>` and rewrites `qp-path` to the current launcher, so the next `qp verify` passes; `qp check`, `qp prove` and `qp init` refresh `qp-path` too.
+- `hook`: local `core.hooksPath` points at `<git-common-dir>/qprotocol/hooks`, all 16 wrappers exist with their markers and executable bit (POSIX), the delegate setup is recorded, and the launcher in `<git-common-dir>/qprotocol/qp-path` is the current one (same path and `qp --version`). A missing, foreign or older recorded launcher fails `qp verify` (exit 1) with `recorded launcher is <path> (qp <version>); current is <version> (qp <version> at <path>); run: qp init <family>; qp-path self-healed to <path>, re-run qp verify` (the recorded part reads `(missing)` or `(version unknown)` when the path is gone or its version cannot be read, and `missing (qp-path absent or empty)` when `qp-path` is absent) and rewrites `qp-path` to the current launcher, so the next `qp verify` passes; `qp check`, `qp prove` and `qp init` refresh `qp-path` too.
 - `state`: runs `qp check` on the working tree.
 
 It refreshes the mirror after checking. Exit codes: `0` when all four groups are OK, `1` when there are problems, `2` when the layer mapping is missing/unusable or the state check alone returns 2 with no layer/ignore/hook problems. When `core.hooksPath` was overwritten by another tool, the hook group fails; rerun `qp init <family>`.
@@ -222,4 +222,4 @@ Prints the family contract prompt to stdout (`family`: `qdev`, `qhpc` or `qmath`
 python tests/qp_selftest.py
 ```
 
-Runs the full self-test against temporary repositories and temporary installer folders; exit `0` when every check passes, `1` otherwise (including when `git` is not found). It takes about 2 minutes on Windows.
+Runs the full self-test against temporary repositories and temporary installer folders; exit `0` when every check passes, `1` otherwise (including when `git` is not found). On Windows it takes about 4-5 minutes (measured ~4m27s for v0.2.0; the duration depends on machine load).

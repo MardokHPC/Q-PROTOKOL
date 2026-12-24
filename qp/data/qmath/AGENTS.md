@@ -38,7 +38,10 @@ Scope: <to fill in: what is inside and what is outside, in one line.>
 3. **Before measuring**: read the probe in `{{PROBES}}` (gate, kill, budget) and check `{{NEGATIVES}}`.
 4. **Before changing a status**: `{{CLAIMS}}` (status, date, resolvable source); what dies goes to
    `{{NEGATIVES}}`.
-5. **End**: overwrite `{{LIVE_STATE}}` (not a diary), append to `history/`, run `qp verify`, commit.
+5. **End**: overwrite `{{LIVE_STATE}}` (not a diary), append to `history/`, run `qp verify`. When
+   `{{CONTRACT}}` declares a `qp-criteria` block, run `qp prove` before the normal project commit:
+   the pre-commit gate (`qp check --staged`) requires a fresh green proof for every criterion and
+   staged paths inside `scope` (schema and limits: `docs/proof.md` in the Q-PROTOKOL checkout).
 
 ## Invariants (non-negotiable)
 

@@ -150,8 +150,9 @@ reproduces it. **No number without an artifact.**
 ## Process
 
 - **Verification:** after initialization and at the start of every session, `qp verify` exits 0 and
-  prints its three lines (mapping coherent and files present; every layer path ignored and
-  untracked; hook active with the wrapper set and delegate recorded, and state consistent). `qp`
+  prints its four group lines (`layer`, `ignore/leak`, `hook`, `state`) plus the summary (mapping
+  coherent and files present; every layer path ignored and untracked; hook active with the wrapper
+  set and delegate recorded, and state consistent). `qp`
   is installed once per user/machine; the project carries no copy of the protocol scripts.
   `QAGENTS.md` is not auto-read: the startup prompt runs `qp verify` and opens `QAGENTS.md`.
 - **Contract flow:** new project: `git init -b main` with local identity, then `qp init qdev`;

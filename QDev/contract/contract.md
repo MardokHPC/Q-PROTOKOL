@@ -136,9 +136,9 @@ is not a review and is never presented as one, and the fallback is never silent.
   normal project commit happens through the pre-commit hook when there is something to commit.
   `qp` is installed once per user or machine from a Q-PROTOKOL checkout
   (`python <Q-PROTOKOL>/install_qp.py`); the block checks `qp --version` as a prerequisite and
-  installs nothing itself. The green criterion is `qp verify` exiting 0 (three lines: mapping
-  coherent and files present, every layer path ignored by the anchored block and untracked, hook
-  active and state consistent) and no layer path tracked.
+  installs nothing itself. The green criterion is `qp verify` exiting 0 (four group lines: `layer`
+  mapping coherent and files present, `ignore/leak` every layer path ignored by the anchored block
+  and untracked, `hook` active and `state` consistent, plus the summary) and no layer path tracked.
 - **M0 is executed by the main session, not by the contract author**, after the user's explicit go;
   the author writes the M0 block into the contract and stops. In the canonical flow `qp init qdev`
   may already be done before the contract prompt (after `git init -b main` and local identity on a

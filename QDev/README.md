@@ -34,9 +34,13 @@ the idea, or the state of an existing repository>. Write ONLY QDEVhandoff.md in 
 (no git writes, no commit, no code); stop and report in <=10 lines the contract path and the 2-3
 heaviest decisions, then wait for my explicit go.
 
-After my go, the main session (not the contract author) runs `qp verify` and opens QAGENTS.md before
-the session commits. If qp verify reports a missing layer, run `qp init qdev` first. The local layer
-is ignored through the git exclude block: never force-add Q-prefixed protocol files to git.
+The contract ends with exactly one fenced `qp-criteria` block (JSON, schema version 1) declaring
+the criteria commands and the path scope of the commit gate. After my go, the main session (not the
+contract author) runs `qp verify`, opens QAGENTS.md and runs `qp prove` before a normal project
+commit. If qp verify reports a missing layer, run `qp init qdev` first. The pre-commit hook runs
+`qp check --staged` and blocks a criterion without a fresh green proof or a staged file outside
+scope. The local layer is ignored through the git exclude block: never force-add Q-prefixed protocol
+files to git.
 ```
 
 ## What comes back
@@ -67,11 +71,19 @@ QDev supports all three extensions.
 qp check                  # validate the local state on the working tree
 qp check --staged         # what the pre-commit hook runs (declarations local, project facts from the index)
 qp verify                 # check layer, ignore, hook and state coherence
+qp prove                  # run the declared qp-criteria commands and record the proof tied to the index tree
+qp report                 # read-only report: staged diff, scope, criteria status and proof freshness
 qp status                 # read-only summary; exit 0 present, 2 absent
 qp uninstall [--force]    # remove this worktree's layer (confirmation; --force without a TTY)
 qp restore                # restore this worktree's layer from its mirror after git clean or deletion
 qp prompt qdev            # print the contract prompt
 ```
+
+The contract ends with one `qp-criteria` block declaring the criteria (`id`, `cmd` as an argv array,
+optional `timeout_s`) and the `scope` glob patterns of the commit gate. `qp prove` runs the criteria
+and records the proof tied to the index tree; `qp check --staged` (the pre-commit hook) blocks a
+staged path outside `scope` or a criterion without a fresh green proof. Schema and limits:
+[proof.md](../docs/proof.md).
 
 The hook lives in `<git-common-dir>/qprotocol/hooks` with an absolute local `core.hooksPath`; if another tool overwrites that configuration, `qp verify` reports the failure and rerunning `qp init qdev` re-chains. `git clean -fdx` / `-fdX` deletes ignored files, including the layer; `qp restore` brings it back from the mirror in `<gitdir>/qprotocol/layer/`. `qp uninstall` removes only this worktree's layer, leaves shared ignore and hook entries while another installed worktree exists, and restores the previous hooks setup when the last layer leaves.
 

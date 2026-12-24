@@ -106,11 +106,12 @@ qp init qdev --name <project>         # local Q layer, exclude block in <git-com
 qp verify                             # exit 0: mapping, ignore/untracked, hook and state consistent
 ```
 
-Verification: `qp verify` exits 0 and prints its three lines — mapping coherent and files present;
-every layer path ignored by the anchored block and not tracked or staged; hook active (local
-`core.hooksPath` resolves to `<git-common-dir>/qprotocol/hooks`, the wrapper set is present and the
-delegate recorded; executable bit on POSIX, none required on Windows) and state consistent
-(`qp check` on the working tree). `qp status` exits 0. M0 makes no commit of its own: the first
+Verification: `qp verify` exits 0 and prints its four group lines (`layer`, `ignore/leak`, `hook`,
+`state`) plus the summary — mapping coherent and files present; every layer path ignored by the
+anchored block and not tracked or staged; hook active (local `core.hooksPath` resolves to
+`<git-common-dir>/qprotocol/hooks`, the wrapper set is present and the delegate recorded;
+executable bit on POSIX, none required on Windows) and state consistent (`qp check` on the working
+tree). `qp status` exits 0. M0 makes no commit of its own: the first
 normal project commit, when there is something to commit, goes through the pre-commit hook
 (`qp check --staged` runs on the index, its leak guard fails with exit 1 if any layer path is
 staged or tracked) and `git ls-files` contains no layer path. If M0 does not pass, no code is
@@ -188,8 +189,9 @@ Copyable block with: **M0 as the first step only if the local layer is absent** 
 commands of §7 in `<folder>`: `qp --version` (installed once per user:
 `python <Q-PROTOKOL>/install_qp.py`), `git init -b main` if the folder is not a repository, local
 `user.name` and noreply `user.email`, `qp init qdev --name <project>`, `qp verify` must exit 0 with
-its three lines (existing repository: `qp init qdev --name <project>` and `qp verify` only; in the
-canonical flow `qp init qdev` may already be done before the contract prompt). Then the **entry
+its four group lines (`layer`, `ignore/leak`, `hook`, `state`) plus the summary (existing
+repository: `qp init qdev --name <project>` and `qp verify` only; in the canonical flow `qp init
+qdev` may already be done before the contract prompt). Then the **entry
 ritual** — run `qp verify` and open `QAGENTS.md` (agent frameworks do not auto-read it) — and read
 `QDEVhandoff.md` in full, the first action (usually the spike), the stop criterion, the constraints
 in one line, the repos not to touch. After the user's explicit go the main session runs `qp verify`

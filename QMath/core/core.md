@@ -109,7 +109,8 @@ qp init qmath [--name <project>] [--dry-run]
   files present; every layer path ignored by the anchored block and not tracked or staged; hook
   active (local `core.hooksPath` resolves to the qprotocol hooks dir, wrapper set present and
   delegate recorded; POSIX exec bit, no bit on Windows); state consistent via `qp check` on the
-  working tree; reported as three lines. `qp status` is read-only (exit 0 installed, 2 absent).
+  working tree; reported as four group lines (`layer`, `ignore/leak`, `hook`, `state`) plus the
+  summary. `qp status` is read-only (exit 0 installed, 2 absent).
   `--no-verify` and hook bypass are a local choice; nothing records them.
 - **Safety and removal.** A mirror of the local layer is kept in `<gitdir>/qprotocol/layer/`
   (refreshed by init/add/check/verify); `qp restore` restores it after deletion or

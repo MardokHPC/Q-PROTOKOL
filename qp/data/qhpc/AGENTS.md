@@ -38,7 +38,10 @@ Scope: <to fill in — what is inside and what is outside, in one line>.
 2. **Before quoting a number**: it must be in `{{STATE}}` with date, source and configuration.
 3. **Before measuring**: read the method (where the configuration lives) and the list of retired
    measurements, if there is one.
-4. **End**: overwrite `{{LIVE_STATE}}`, run `qp verify`, commit.
+4. **End**: overwrite `{{LIVE_STATE}}`, run `qp verify`. When `{{CONTRACT}}` declares a
+   `qp-criteria` block, run `qp prove` before the normal project commit: the pre-commit gate
+   (`qp check --staged`) requires a fresh green proof for every criterion and staged paths inside
+   `scope` (schema and limits: `docs/proof.md` in the Q-PROTOKOL checkout).
 
 ## Invariants (non-negotiable)
 

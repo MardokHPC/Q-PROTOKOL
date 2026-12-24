@@ -120,11 +120,11 @@ qp init qdev [--name <project>] [--dry-run]
   configuration, usage, unsupported protocol or missing layer. The leak guard fails (exit 1) if any
   layer path is staged or tracked (exact resolved names, case-insensitive). `--no-verify` and a
   disabled hook are a local choice; nothing records or polices them.
-- `qp verify` checks installation integrity only (exit 0/1/2), printed as three lines: mapping
-  coherent and files present; every layer path ignored by the anchored block and not tracked or
-  staged; hook active (local `core.hooksPath` resolves to the protocol hooks directory, wrapper set
-  present and delegate recorded; exec bit on POSIX, none on Windows) and state consistent
-  (`qp check` on the working tree).
+- `qp verify` checks installation integrity only (exit 0/1/2), printed as four group lines (`layer`,
+  `ignore/leak`, `hook`, `state`) plus the summary: mapping coherent and files present; every layer
+  path ignored by the anchored block and not tracked or staged; hook active (local `core.hooksPath`
+  resolves to the protocol hooks directory, wrapper set present and delegate recorded; exec bit on
+  POSIX, none on Windows) and state consistent (`qp check` on the working tree).
 - `qp status` is read-only (exit 0 present, 2 absent); `qp restore` brings the layer back from the
   mirror; `qp uninstall [--force]` removes this worktree's layer and nothing else — shared proxy
   wrappers and exclude block stay while another installed worktree exists, and the last uninstall

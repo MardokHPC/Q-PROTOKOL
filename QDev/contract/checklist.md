@@ -40,7 +40,8 @@ Pass every point. If one fails, fix the document — not the checklist.
     is not a repository, local `user.name` and noreply `user.email` with the values of §8,
     `qp init qdev --name <project>` (keeps an existing `QDEVhandoff.md`, never overwrites it; existing
     repository: `qp init qdev --name <project>` and `qp verify` only), `qp verify`; and
-    verification: `qp verify` exits 0 and prints three lines (mapping coherent and files present;
+    verification: `qp verify` exits 0 and prints four group lines (`layer`, `ignore/leak`, `hook`,
+    `state`) plus the summary (mapping coherent and files present;
     every layer path ignored by the anchored block and not tracked or staged; hook active — local
     `core.hooksPath` resolves to `<git-common-dir>/qprotocol/hooks` with the wrapper set and
     delegate recorded — and state consistent); `qp status` exits 0; M0 makes no commit of its own —
@@ -90,10 +91,11 @@ Pass every point. If one fails, fix the document — not the checklist.
 
 ## After M0, verified by the session
 
-25. **M0 state is green**: `qp verify` exits 0 with its three lines — mapping coherent and layer
-    files present; every layer path ignored by the anchored block and not tracked or staged; local
-    `core.hooksPath` resolves to `<git-common-dir>/qprotocol/hooks` with the wrapper set and
-    delegate recorded (executable on POSIX, no bit required on Windows) and `qp check` exits 0;
+25. **M0 state is green**: `qp verify` exits 0 with its four group lines (`layer`, `ignore/leak`,
+    `hook`, `state`) plus the summary — mapping coherent and layer files present; every layer path
+    ignored by the anchored block and not tracked or staged; local `core.hooksPath` resolves to
+    `<git-common-dir>/qprotocol/hooks` with the wrapper set and delegate recorded (executable on
+    POSIX, no bit required on Windows) and `qp check` exits 0;
     `qp status` exits 0;
     `git ls-files` contains no layer path (none of `QAGENTS.md`, `QPROJECT.json`, `QHANDOFF.md`,
     `QSTATE.md`, `QDEVhandoff.md`, `QVERSION`, `QBUGS.md`, `QMEASURE.json`, `Qbench/` when present);

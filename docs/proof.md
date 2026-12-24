@@ -12,8 +12,9 @@ given state. It does not certify that the command tests the right thing.
 ## The `qp-criteria` block
 
 Criteria and scope live in the family contract (`QDEVhandoff.md`, `QHPChandoff.md` or
-`QMATHhandoff.md`) as one JSON block in a fenced code block tagged `qp-criteria`, at the bottom of
-the contract:
+`QMATHhandoff.md`) as one JSON block in a fenced code block tagged `qp-criteria`, at the end of
+the contract: after the last section in QDev and QHPC, and after §13 and before §14 Amendments in
+QMath:
 
 ````markdown
 ```qp-criteria
