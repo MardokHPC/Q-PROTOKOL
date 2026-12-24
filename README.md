@@ -36,7 +36,21 @@ Agent: runs qp verify, opens QAGENTS.md, runs qp prove, then commits through the
 | A chained pre-commit hook running `qp check --staged` | A guarantee that every agent follows the protocol |
 | Checks for the declared state that report failures with non-zero exit codes | A record of commits or decisions; `git commit --no-verify` is a local choice and is not recorded |
 
-Q-PROTOKOL is model- and agent-agnostic: local markdown and JSON files, a stdlib-only `qp` CLI, and a git `pre-commit` hook. Any agent that can read `QAGENTS.md` and run `git commit` plays by the same rules. It installs alongside `pre-commit`, not in its place: install `pre-commit` before `qp init` and Q-PROTOKOL chains onto the existing hook. There is no MCP server, no account, no API key, and no wrapper around your agent or CLI; the layer is ignored by git, `qp` is a Python 3.8+ standard-library CLI, and the checks use no network.
+## Works with any agent
+
+Q-PROTOKOL is model- and agent-agnostic: local markdown and JSON files, a stdlib-only `qp` CLI, and a git `pre-commit` hook. It works natively with any coding agent you choose — no plugin, no integration, no lock-in. If the agent can read a file and run `git commit`, it plays by the same rules. Use one, use five, switch agents mid-repository or change model: the contract, the local layer and the gate stay the same.
+
+`install_qp.py` writes the auto-discovery rule and the `/qdev`, `/qhpc`, `/qmath` commands for OpenCode, Claude Code, Cursor, Google Antigravity and Grok Build. Any other agent enters through the manual ritual: run `qp verify`, then open `QAGENTS.md`; `qp prompt <family>` prints the contract author prompt. Details under [Auto-discovery and manual entry](#auto-discovery-and-manual-entry).
+
+Its limits are part of the design:
+
+- **No MCP server, account or API key.** Nothing to install or keep running beyond the CLI: `qp` is a Python 3.8+ standard-library CLI and runs when you invoke it.
+- **No wrapper around your agent or your CLI.** The agent stays yours; the model or the tool changes without touching the rules.
+- **Not a replacement for `pre-commit`.** It installs alongside it, not in its place: install `pre-commit` before `qp init` and Q-PROTOKOL chains onto the existing hook.
+- **No network and no test runs in the checks.** The checks use no network and never run your tests or benchmarks; only `qp prove` runs the commands declared in the contract's `qp-criteria` block ([docs/proof.md](docs/proof.md)).
+- **No trust in the agent's word.** The gate does not read what the agent reports: it checks the staged state and exits non-zero on a violation. It is a gate on the commit, not a guarantee that every agent follows the protocol.
+- **`--no-verify` stays yours.** `git commit --no-verify` bypasses the hook: a local choice, not recorded — an escape hatch by design, not a hole.
+- **No shared layer.** The layer is ignored by git and private per clone or linked worktree: not shared with collaborators, not inherited by other clones, and no Q file enters a commit.
 
 ## Lifecycle
 
